@@ -47,13 +47,14 @@ function getHelpText(colorize) {
 	return `${colorize('magenta', 'Commands')}:\n
 ${colorize('magenta', 'BOT')}:
 - ${colorize('blue', 'help')}: Show terminal commands.
+- ${colorize('blue', 'status')}: Status of the bot.
+- ${colorize('blue', 'ping')}: Check bot latency.
+- ${colorize('blue', 'clear')}: Clear the terminal screen.
+- ${colorize('blue', 'discord-commands')}: Turn Discord command handling on or off on this host.
 - ${colorize('blue', 'exit/shutdown')}: Shut down the bot.
 - ${colorize('blue', 'stop')}: Completely end the process.
 - ${colorize('blue', 'restart')}: Restart the bot.
 - ${colorize('blue', 'reboot')}: Restart the bot and the watcher script.
-- ${colorize('blue', 'status')}: Status of the bot.
-- ${colorize('blue', 'ping')}: Check bot latency.
-- ${colorize('blue', 'clear')}: Clear the terminal screen.
 \n${colorize('magenta', 'SERVER')}:
 - ${colorize('blue', 'echo')}: Send a message to a specific channel by ID or edit a message by ID.
 - ${colorize('blue', 'info')}: Show bot info.
@@ -73,6 +74,17 @@ ${colorize('magenta', 'BOT')}:
 - ${colorize('blue', 'soundboard-stop')}: Stop playing the soundboard audio.
 - ${colorize('blue', 'soundboard-volume')}: Set playback volume (0-100).
 \nCheck command formats in file ${colorize('magenta', `"${formatsMd}"`)}.`;
+}
+
+function getStatusText(colorize, { client, isBotReady, discordCommandsEnabled, uptime }) {
+	const colorBool = (value, yes, no) => value ? colorize('green', yes) : colorize('red', no);
+
+	return `${colorize('magenta', 'Status')}:
+- ${colorize('blue', 'Bot is Ready')}: ${colorBool(isBotReady, 'true', 'false')}
+- ${colorize('blue', 'Logged in as')}: ${client.user ? client.user.tag : 'Not yet'}
+- ${colorize('blue', 'Discord Commands')}: ${colorBool(discordCommandsEnabled, 'on', 'off')}
+- ${colorize('blue', 'Uptime')}: ${uptime}
+- ${colorize('blue', 'Server Count')}: ${client.guilds.cache.size}`;
 }
 
 const getLoreFiles = () => {
@@ -125,7 +137,7 @@ async function runTerminalLine(line, context) {
 
 		// Commands that are allowed to have more than 1 argument.
 		const multiArgCommands = new Set([
-			'echo',
+			'echo', 'discord-commands',
 			'role-create', 'role-give', 'role-take', 'role-add', 'role-remove', 'role-list',
 			'lore', 'lore-list', 'lore-create', 'lore-remove',
 			'voice-join', 'voice-leave', 'soundboard-play', 'soundboard-stop', 'soundboard-volume'
@@ -162,6 +174,11 @@ async function runTerminalLine(line, context) {
 
 			case 'clear': {
 				await terminalClear(subCmd, args, context);
+				break;
+			}
+			
+			case 'discord-commands': {
+				await terminalDiscordCommands(subCmd, args, context);
 				break;
 			}
 
@@ -298,7 +315,7 @@ async function handleTerminalLine(line, context) {
 
 // Tab completion.
 const TERMINAL_COMMANDS = [
-	'help', 'status', 'ping', 'clear',
+	'help', 'status', 'ping', 'clear', 'discord-commands',
 	'exit', 'stop', 'shutdown', 'restart', 'reboot',
 	'echo', 'info',
 	'role-create', 'role-give', 'role-take', 'role-add', 'role-remove', 'role-list',
@@ -333,6 +350,7 @@ function completeTerminalLine(line, { client, locales, voiceConnections, guildPl
 	const completers = {
 		__proto__: null,
 		'echo': slots(() => ['-e', ...channels(c => c.isTextBased())]),
+		'discord-commands': slots(() => ['on', 'off']),
 		'role-create': slots(guilds),
 		'role-give': slots(
 			guilds,
@@ -418,11 +436,15 @@ async function terminalHelp(subCmd, args, { colorize, consoleLog, getTimestamp }
 	consoleLog(`${getTimestamp()} ${getHelpText(colorize)}`);
 }
 
-async function terminalStatus(subCmd, args, { client, isBotReady, botStartTime, formatUptime, colorize, consoleLog, getTimestamp }) {
-	const uptimeFormatted = formatUptime(Date.now() - botStartTime);
-	consoleLog(`${getTimestamp()} ${colorize('magenta', 'Status')}:\n- ${colorize('blue', 'Bot is Ready')}: ${isBotReady}\n- ${colorize('blue', 'Logged in as')}: ${client.user ? client.user.tag : 'Not yet'}\n- ${colorize('blue', 'Uptime')}: ${uptimeFormatted}\n- ${colorize('blue', 'Server Count')}: ${client.guilds.cache.size}`);
+async function terminalStatus(subCmd, args, { client, isBotReady, discordCommandsEnabled, botStartTime, formatUptime, colorize, consoleLog, getTimestamp }) {
+	const STATUS_TEXT = getStatusText(colorize, {
+		client,
+		isBotReady,
+		discordCommandsEnabled,
+		uptime: formatUptime(Date.now() - botStartTime)
+	});
+	consoleLog(`${getTimestamp()} ${STATUS_TEXT}`);
 }
-
 async function terminalPing(subCmd, args, { colorize, consoleLog, getTimestamp }) {
 	consoleLog(`${getTimestamp()} ${colorize('cyan', 'Pinging...')}`);
 	const host = '8.8.8.8';
@@ -468,6 +490,25 @@ async function terminalPing(subCmd, args, { colorize, consoleLog, getTimestamp }
 
 async function terminalClear() {
 	console.clear();
+}
+
+async function terminalDiscordCommands(subCmd, args, context) {
+	const { colorize, consoleLog, getTimestamp } = context;
+	// Usage: discord-commands [on/off]
+	const mode = args[1]?.toLowerCase();
+	if (args.length > 2 || (mode && mode !== 'on' && mode !== 'off')) {
+		consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', 'Usage')} -> discord-commands [on/off]`);
+		return;
+	}
+
+	// No argument: show the current state.
+	if (!mode) {
+		consoleLog(`${getTimestamp()} ${colorize('blue', 'Discord commands')}: ${context.discordCommandsEnabled ? colorize('green', 'on') : colorize('red', 'off')}`);
+		return;
+	}
+
+	context.discordCommandsEnabled = mode === 'on';
+	consoleLog(`${getTimestamp()} ${colorize('green', `Discord commands turned ${mode} on this host.`)}`);
 }
 
 async function terminalShutdown(subCmd, args, { shutdown, colorize, consoleLog, getTimestamp }) {

@@ -124,6 +124,11 @@
 - To Send Message: echo [CHANNEL_ID] [MESSAGE]
 - To Edit Message: echo -e [CHANNEL_ID] [EDITED_TEXT]
 
+### discord-commands:
+- To Show the Current state: discord-commands
+- To turn On Discord Command handling: discord-commands on
+- To turn Off Discord Command handling: discord-commands off
+
 ### role-list
 - To List All Selected Roles: role-list
 - To List particular Guild Selected Roles: role-list [GUILD_ID]
