@@ -27,6 +27,7 @@ They are not created by the creator of the "Narrator" bot.`,
 	
 	// Bot texts.
 	replyBotLoading: `The bot is still loading. Please wait.`,
+	replyDiscordCommandsDisabled: `Discord commands are currently disabled.`,
 	replyCommandError: `Failed to execute the command [{commandName}]. Try again later.`,
 	replyGuild: `This command can only be used on servers!`,
 	replyVoiceNotFound: `Failed to find a voice channel with ID "{channelId}". Make sure the bot is on that server.`,
@@ -78,7 +79,7 @@ They are not created by the creator of the "Narrator" bot.`,
 	replyRoleListEmpty: `No roles are selected on this server.`,
 	
 	replyLotteryKickYes: `<@{userId}>\n\nOh, it seems luck is not on Your side today. Too bad... actually, not really.\n\nYour kick is in 30 seconds. Write Your last words.`,
-	replyLotteryKickDm: `Hey! You were just kicked from the server, unfortunately. Here is the link to the server:\nhttps://discord.gg/{inviteCode}`,
+	replyLotteryKickDm: `Hey! You were just kicked from the server, unfortunately. Here is the link to the server:\nhttps://discord.gg/{inviteCode}\n\nJoin using exactly this link to get Your roles back. It works only once and expires in 24 hours. If You join any other way, Your roles won't be restored.`,
 	replyLotteryKickReason: `Unfortunately, luck was not on Your side that time. Try again next time, if You're not afraid.`,
 	replyLotteryKickError: `<@{userId}>\n\nFailed to kick You. Try again.`,
 	replyLotteryKickNo: `<@{userId}>\n\nWell, Your kick isn't today... Try again, if You aren't afraid.\n\nWill You try again? After all, a kick is a win here.`,

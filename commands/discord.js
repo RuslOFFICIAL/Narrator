@@ -11,6 +11,7 @@ const soundsDir = path.join(__dirname, '../sounds');
 
 const LORE_EXT = '.js';
 const SOUND_EXT = '.mp3';
+const DISABLED_REPLY_DELAY_MS = 2500;
 
 const ROLE_ERROR_KEYS = {
 	notFound: 'replyRoleNotFound',
@@ -121,7 +122,17 @@ async function handleDiscordInteraction(interaction, context) {
 		consoleLog, makeLogMessage, getTimestamp, safeReply
 	} = context;
 	
-	if (!context.discordCommandsEnabled) return;
+	if (!context.discordCommandsEnabled) {
+		// Only slash commands get a reply, autocomplete stays silent.
+		if (interaction.isChatInputCommand()) {
+			await new Promise(resolve => setTimeout(resolve, DISABLED_REPLY_DELAY_MS));
+			await safeReply(interaction, {
+				content: getLocText(interaction, 'replyDiscordCommandsDisabled'),
+				flags: [MessageFlags.Ephemeral]
+			});
+		}
+		return;
+	}
 
 	if (!isBotReady) {
 		if (interaction.isChatInputCommand()) {

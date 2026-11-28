@@ -500,6 +500,8 @@ async function terminalDiscordCommands(subCmd, args, context) {
 		consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', 'Usage')} -> discord-commands [on/off]`);
 		return;
 	}
+	
+	const colorState = (enabled) => enabled ? colorize('green', 'on') : colorize('red', 'off');
 
 	// No argument: show the current state.
 	if (!mode) {
@@ -508,7 +510,7 @@ async function terminalDiscordCommands(subCmd, args, context) {
 	}
 
 	context.discordCommandsEnabled = mode === 'on';
-	consoleLog(`${getTimestamp()} ${colorize('green', `Discord commands turned ${mode} on this host.`)}`);
+	consoleLog(`${getTimestamp()} ${colorize('blue', 'Discord commands')} are now ${colorState(context.discordCommandsEnabled)} on this host.`);
 }
 
 async function terminalShutdown(subCmd, args, { shutdown, colorize, consoleLog, getTimestamp }) {
