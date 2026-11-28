@@ -13,6 +13,7 @@ const FFMPEG_PATH = (() => {
 const dataDir = path.join(__dirname, '../data');
 const voiceStateFile = path.join(dataDir, 'voice-state.json');
 const volumesFile = path.join(dataDir, 'volumes.json');
+const kickRestoreFile = path.join(dataDir, 'kick-restore.json');
 const rolesFile = path.join(dataDir, 'roles.js');
 const logsDir = path.join(__dirname, '../logs');
 const loresDir = path.join(__dirname, '../lores');
@@ -498,6 +499,72 @@ function assertSnowflake(...ids) {
 	for (const id of ids) {
 		if (!SNOWFLAKE_REGEX.test(String(id))) throw new Error(colorize('red', 'Invalid guild or role ID.'));
 	}
+}
+
+function readKickRestores() {
+	try {
+		if (!fs.existsSync(kickRestoreFile)) return {};
+		const data = JSON.parse(fs.readFileSync(kickRestoreFile, 'utf8'));
+		return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+	} catch (err) {
+		return {};
+	}
+}
+
+function writeKickRestores(data) {
+	const now = Date.now();
+	for (const key of Object.keys(data)) {
+		if (!(data[key]?.expiresAt > now)) delete data[key];
+	}
+	fs.mkdirSync(dataDir, { recursive: true });
+	fs.writeFileSync(kickRestoreFile, `${JSON.stringify(data, null, '\t')}\n`, 'utf8');
+}
+
+function saveKickRestore(guildId, userId, { roleIds, inviteCode, expiresAt }) {
+	assertSnowflake(guildId, userId);
+	const data = readKickRestores();
+	data[`${guildId}_${userId}`] = { roleIds, inviteCode, expiresAt };
+	writeKickRestores(data);
+}
+
+function removeKickRestore(guildId, userId) {
+	const data = readKickRestores();
+	if (delete data[`${guildId}_${userId}`]) writeKickRestores(data);
+}
+
+async function restoreKickedRoles(member) {
+	const guild = member.guild;
+	const key = `${guild.id}_${member.id}`;
+	const data = readKickRestores();
+	const entry = data[key];
+	if (!entry) return;
+
+	if (!(entry.expiresAt > Date.now())) {
+		removeKickRestore(guild.id, member.id);
+		return;
+	}
+
+	// The invite is single-use, so it disappears once used. If it still exists, user joined another way.
+	await new Promise(resolve => setTimeout(resolve, 1000));
+	try {
+		const invites = await guild.invites.fetch();
+		if (invites.has(entry.inviteCode)) return;
+	} catch (err) {
+		// No Manage Server permission: can't verify, trust the pending record.
+	}
+
+	removeKickRestore(guild.id, member.id);
+
+	const me = guild.members.me;
+	if (!me?.permissions.has(PermissionFlagsBits.ManageRoles)) return;
+
+	const roles = (entry.roleIds ?? [])
+		.map(id => guild.roles.cache.get(id))
+		.filter(role => role && role.id !== guild.id && !role.managed && me.roles.highest.comparePositionTo(role) > 0);
+	if (roles.length === 0) return;
+
+	await member.roles.add(roles, '[Lottery-kick]: roles restored after rejoining via invite.');
+	consoleLog(`${getTimestamp()} ${colorize('green', 'Success')}: ${colorize('green', `Restored ${roles.length} role(s) to '${member.id}' in guild '${guild.id}' after 'lottery-kick'.`)}`);
 }
 
 function loadRolesModule(file) {
@@ -1218,6 +1285,7 @@ module.exports = {
 	isWhitelist, isWhitelistNot, isAuthorizedTesterNot, isAdminManageServer, isRoleManagerNot, isSelectedRoleNot, isGuildNot, isVoiceNot,
 	saveVoiceState, restoreVoiceState, loadVolumes,
 	readLoreFileStrict, writeLoreFile, exceedsLoreLimit,
+	saveKickRestore, removeKickRestore, restoreKickedRoles,
 	getAllGuildRoles, getGuildRoles, addGuildRole, removeGuildRole, validateRoleSelection, createSelectedRole, giveGuildRole, takeGuildRole, colorize, roleColorEmoji,
 	getRolesMaxPerGuild, getRolesMaxFileBytes,
 	getLoreMaxBytes, getLoreFilePath, getSoundFilePath, joinVoice, setupPlayerEvents,

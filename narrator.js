@@ -4,6 +4,7 @@ const {
 	consoleLog: _consoleLog, getTimestamp, formatUptime, makeLogMessage: _makeLogMessage, safeReply: _safeReply, writeLogToFile, writeCenteredLog, setLogReadline, setConfig, handleCommandError,
 	isWhitelist: _isWhitelist, isWhitelistNot: _isWhitelistNot, isAuthorizedTesterNot: _isAuthorizedTesterNot, isAdminManageServer: _isAdminManageServer, isRoleManagerNot: _isRoleManagerNot, isSelectedRoleNot: _isSelectedRoleNot, isGuildNot: _isGuildNot, isVoiceNot: _isVoiceNot,
 	saveVoiceState, restoreVoiceState, loadVolumes,
+	saveKickRestore, removeKickRestore, restoreKickedRoles,
 	readLoreFileStrict, writeLoreFile, exceedsLoreLimit,
 	getAllGuildRoles, getGuildRoles, addGuildRole, removeGuildRole, validateRoleSelection, createSelectedRole, giveGuildRole, takeGuildRole, colorize, roleColorEmoji,
 	getRolesMaxPerGuild, getRolesMaxFileBytes,
@@ -82,7 +83,8 @@ process.stdin.resume();
 const client = new Client({
 	intents: [
 		GatewayIntentBits.Guilds,
-		GatewayIntentBits.GuildVoiceStates
+		GatewayIntentBits.GuildVoiceStates,
+		GatewayIntentBits.GuildMembers
 	],
 	allowedMentions: {
 		parse: [],
@@ -100,6 +102,7 @@ setupGlobalMessageSanitizer();
 const botStartTime = Date.now();
 let isBotReady = false;
 let currentVolume = 1.0;
+let discordCommandsEnabled = true;
 
 const voiceConnections = new Map();
 const guildVolumes = new Map();
@@ -163,13 +166,14 @@ const commands = getCommands(CONFIG, getCmdText);
 const executionContext = {
 	client, get isBotReady() { return isBotReady; }, CONFIG, locales, defaultLang, packageJson,
 	voiceConnections, guildVolumes, guildPlayers, botStartTime,
-	get currentVolume() { return currentVolume; }, set currentVolume(v) { currentVolume = v; },
+	get currentVolume() { return currentVolume; }, set currentVolume(v) { currentVolume = v; }, get discordCommandsEnabled() { return discordCommandsEnabled; }, set discordCommandsEnabled(v) { discordCommandsEnabled = v; },
 	getCurrentVolume: () => currentVolume,
 	getCmdText, getLocText, getLocalizedLoreSnippets, removeDuplicateLoreInFiles,
 	consoleLog, getTimestamp, formatUptime, makeLogMessage, safeReply, handleCommandError,
 	isWhitelist, isWhitelistNot, isAuthorizedTesterNot, isAdminManageServer, isRoleManagerNot, isSelectedRoleNot, isGuildNot, isVoiceNot,
 	saveVoiceState, restoreVoiceState,
 	readLoreFileStrict, writeLoreFile, exceedsLoreLimit,
+	saveKickRestore, removeKickRestore, restoreKickedRoles,
 	getAllGuildRoles, getGuildRoles, addGuildRole, removeGuildRole, validateRoleSelection, createSelectedRole, giveGuildRole, takeGuildRole, colorize, roleColorEmoji,
 	getRolesMaxPerGuild, getRolesMaxFileBytes,
 	getLoreMaxBytes: () => CONFIG.loreMaxFileBytes, getLoreFilePath, getSoundFilePath, joinVoice, setupPlayerEvents,
@@ -243,6 +247,14 @@ client.on('interactionCreate', async interaction => {
 			return;
 		}
 		consoleLog(`${getTimestamp()} ${colorize('red', 'Interaction handling error')}: `, err);
+	}
+});
+
+client.on('guildMemberAdd', async member => {
+	try {
+		await restoreKickedRoles(member);
+	} catch (err) {
+		consoleLog(`${getTimestamp()} ${colorize('red', "Failed to restore roles after 'lottery-kick'")}: `, err);
 	}
 });
 

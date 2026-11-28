@@ -120,6 +120,8 @@ async function handleDiscordInteraction(interaction, context) {
 		colorize, roleColorEmoji,
 		consoleLog, makeLogMessage, getTimestamp, safeReply
 	} = context;
+	
+	if (!context.discordCommandsEnabled) return;
 
 	if (!isBotReady) {
 		if (interaction.isChatInputCommand()) {
@@ -226,6 +228,11 @@ async function handleDiscordInteraction(interaction, context) {
 				break;
 			}
 			
+			case 'lottery-kick': {
+				await commandLotteryKick(interaction, context);
+				break;
+			}
+			
 			case 'role-create': {
 				await commandRoleCreate(interaction, context);
 				break;
@@ -253,11 +260,6 @@ async function handleDiscordInteraction(interaction, context) {
 			
 			case 'role-list': {
 				await commandRoleList(interaction, context);
-				break;
-			}
-			
-			case 'lottery-kick': {
-				await commandLotteryKick(interaction, context);
 				break;
 			}
 			
@@ -331,6 +333,69 @@ async function commandInfo(interaction, context) {
 	try {
 		const INFO_TEXT = getLocText(interaction, 'infoText');
 		await safeReply(interaction, { content: `Narrator | ${packageJson.version}\n\n${INFO_TEXT}`, flags: [MessageFlags.Ephemeral] });
+	} catch (err) {
+		await handleCommandError(interaction, err, context);
+	}
+}
+
+async function commandLotteryKick(interaction, context) {
+	const { CONFIG, getLocText, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isWhitelist, isGuildNot, saveKickRestore, removeKickRestore } = context;
+	
+	try {
+		if (await isGuildNot(interaction)) return;
+		if (await isWhitelist(interaction)) return;
+		
+		const roll = Math.floor(Math.random() * 100) + 1;
+		if (roll <= CONFIG.kickChance) {
+			if (!interaction.member?.kickable) {
+				await safeReply(interaction, {
+					content: getLocText(interaction, 'replyLotteryKickError', { userId: interaction.user.id }),
+					flags: [MessageFlags.Ephemeral]
+				});
+				return;
+			}
+			
+			const kickMsg = getLocText(interaction, 'replyLotteryKickYes', { userId: interaction.user.id });
+			await safeReply(interaction, kickMsg);
+			await new Promise(resolve => setTimeout(resolve, 30000));
+			try {
+				let inviteCode = null;
+				let inviteExpiresAt = null;
+				try {
+					const invite = await interaction.channel.createInvite({ maxAge: 86400, maxUses: 1, unique: true });
+					inviteCode = invite.code;
+					inviteExpiresAt = Date.now() + 86400 * 1000;
+				} catch (err) {
+					consoleLog(`${getTimestamp()} ${colorize('yellow', 'WARNING')}: ${colorize('yellow', `Couldn't create invite for @${interaction.user.tag}`)}: `, err.message);
+				}
+
+				if (inviteCode) {
+					const roleIds = [...interaction.member.roles.cache.keys()].filter(id => id !== interaction.guildId);
+					if (roleIds.length > 0) {
+						try {
+							saveKickRestore(interaction.guildId, interaction.user.id, { roleIds, inviteCode, expiresAt: inviteExpiresAt });
+						} catch (err) {
+							consoleLog(`${getTimestamp()} ${colorize('yellow', 'WARNING')}: ${colorize('yellow', `Couldn't save roles of @${interaction.user.tag}`)}: `, err.message);
+						}
+					}
+					try {
+						await interaction.user.send(getLocText(interaction, 'replyLotteryKickDm', { inviteCode }));
+					} catch (err) {
+						consoleLog(`${getTimestamp()} ${colorize('yellow', 'WARNING')}: ${colorize('yellow', `Couldn't DM @${interaction.user.tag}`)}: `, err.message);
+					}
+				}
+
+				await interaction.member.kick(getLocText(interaction, 'replyLotteryKickReason'));
+			} catch (err) {
+				removeKickRestore(interaction.guildId, interaction.user.id);
+				consoleLog(`${getTimestamp()} ${colorize('red', 'ERROR')}: ${colorize('red', `Couldn't kick user @${interaction.user.tag}`)}: `, err.message);
+				const errorKick = getLocText(interaction, 'replyLotteryKickError', { userId: interaction.user.id });
+				await interaction.followUp({ content: errorKick, flags: [MessageFlags.Ephemeral] });
+			}
+		} else {
+			const noKickMsg = getLocText(interaction, 'replyLotteryKickNo', { userId: interaction.user.id });
+			await safeReply(interaction, noKickMsg);
+		}
 	} catch (err) {
 		await handleCommandError(interaction, err, context);
 	}
@@ -550,58 +615,6 @@ async function commandRoleList(interaction, context) {
 			await safeReply(interaction, { files: [file], flags: [MessageFlags.Ephemeral] });
 		} else {
 			await safeReply(interaction, { content: text, allowedMentions: { parse: [] }, flags: [MessageFlags.Ephemeral] });
-		}
-	} catch (err) {
-		await handleCommandError(interaction, err, context);
-	}
-}
-
-async function commandLotteryKick(interaction, context) {
-	const { CONFIG, getLocText, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isWhitelist, isGuildNot } = context;
-	
-	try {
-		if (await isGuildNot(interaction)) return;
-		if (await isWhitelist(interaction)) return;
-		
-		const roll = Math.floor(Math.random() * 100) + 1;
-		if (roll <= CONFIG.kickChance) {
-			if (!interaction.member?.kickable) {
-				await safeReply(interaction, {
-					content: getLocText(interaction, 'replyLotteryKickError', { userId: interaction.user.id }),
-					flags: [MessageFlags.Ephemeral]
-				});
-				return;
-			}
-			
-			const kickMsg = getLocText(interaction, 'replyLotteryKickYes', { userId: interaction.user.id });
-			await safeReply(interaction, kickMsg);
-			await new Promise(resolve => setTimeout(resolve, 30000));
-			try {
-				let inviteCode = null;
-				try {
-					const invite = await interaction.channel.createInvite({ maxAge: 86400, maxUses: 1, unique: true });
-					inviteCode = invite.code;
-				} catch (err) {
-					consoleLog(`${getTimestamp()} ${colorize('yellow', 'WARNING')}: ${colorize('yellow', `Couldn't create invite for @${interaction.user.tag}`)}: `, err.message);
-				}
-
-				if (inviteCode) {
-					try {
-						await interaction.user.send(getLocText(interaction, 'replyLotteryKickDm', { inviteCode }));
-					} catch (err) {
-						consoleLog(`${getTimestamp()} ${colorize('yellow', 'WARNING')}: ${colorize('yellow', `Couldn't DM @${interaction.user.tag}`)}: `, err.message);
-					}
-				}
-
-				await interaction.member.kick(getLocText(interaction, 'replyLotteryKickReason'));
-			} catch (err) {
-				consoleLog(`${getTimestamp()} ${colorize('red', 'ERROR')}: ${colorize('red', `Couldn't kick user @${interaction.user.tag}`)}: `, err.message);
-				const errorKick = getLocText(interaction, 'replyLotteryKickError', { userId: interaction.user.id });
-				await interaction.followUp({ content: errorKick, flags: [MessageFlags.Ephemeral] });
-			}
-		} else {
-			const noKickMsg = getLocText(interaction, 'replyLotteryKickNo', { userId: interaction.user.id });
-			await safeReply(interaction, noKickMsg);
 		}
 	} catch (err) {
 		await handleCommandError(interaction, err, context);
