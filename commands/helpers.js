@@ -513,8 +513,11 @@ function readKickRestores() {
 
 function writeKickRestores(data) {
 	const now = Date.now();
-	for (const key of Object.keys(data)) {
-		if (!(data[key]?.expiresAt > now)) delete data[key];
+	for (const [guildId, users] of Object.entries(data)) {
+		for (const [userId, entry] of Object.entries(users ?? {})) {
+			if (!(entry?.expiresAt > now)) delete users[userId]; // Drop expired entries.
+		}
+		if (!users || Object.keys(users).length === 0) delete data[guildId]; // Drop empty guilds.
 	}
 	fs.mkdirSync(dataDir, { recursive: true });
 	fs.writeFileSync(kickRestoreFile, `${JSON.stringify(data, null, '\t')}\n`, 'utf8');
@@ -523,20 +526,22 @@ function writeKickRestores(data) {
 function saveKickRestore(guildId, userId, { roleIds, inviteCode, expiresAt }) {
 	assertSnowflake(guildId, userId);
 	const data = readKickRestores();
-	data[`${guildId}_${userId}`] = { roleIds, inviteCode, expiresAt };
+	data[guildId] ??= {};
+	data[guildId][userId] = { roleIds, inviteCode, expiresAt };
 	writeKickRestores(data);
 }
 
 function removeKickRestore(guildId, userId) {
 	const data = readKickRestores();
-	if (delete data[`${guildId}_${userId}`]) writeKickRestores(data);
+	if (!data[guildId]?.[userId]) return;
+	delete data[guildId][userId];
+	writeKickRestores(data);
 }
 
 async function restoreKickedRoles(member) {
 	const guild = member.guild;
-	const key = `${guild.id}_${member.id}`;
 	const data = readKickRestores();
-	const entry = data[key];
+	const entry = data[guild.id]?.[member.id];
 	if (!entry) return;
 
 	if (!(entry.expiresAt > Date.now())) {

@@ -11,7 +11,7 @@ const soundsDir = path.join(__dirname, '../sounds');
 
 const LORE_EXT = '.js';
 const SOUND_EXT = '.mp3';
-const DISABLED_REPLY_DELAY_MS = 2500;
+const DISABLED_REPLY_DELAY_MS = 2000;
 
 const ROLE_ERROR_KEYS = {
 	notFound: 'replyRoleNotFound',
