@@ -1,2 +1,4 @@
-# "[sounds](./)" Directory
-Move ".mp3" files in this directory ("[sounds](./)") to use them with command 'soundboard-play'.
+# sounds
+
+Put `.mp3` files here. They become available to the `/soundboard-play` command.
+
