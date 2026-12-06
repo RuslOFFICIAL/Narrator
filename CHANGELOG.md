@@ -496,6 +496,10 @@ Each version's date is the date of its last commit. The project uses its own ver
 ## [2.0.0] - 2026-08-15
 
 ### Added
-- First public version of the Narrator Discord bot.
 - Authorized testers.
+
+## [1.0.0] - 2026-08-15
+
+### Added
+- First public version of the Narrator Discord bot.
 - README and `.gitignore`.
