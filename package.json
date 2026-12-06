@@ -4,7 +4,7 @@
 	"description": "Narrator bot for Discord.",
 	"main": "narrator.js",
 	"author": "Rusl",
-	"license": "ISC",
+	"license": "GPL",
 	"type": "commonjs",
 	"dependencies": {
 		"@discordjs/voice": "^0.19.2",
