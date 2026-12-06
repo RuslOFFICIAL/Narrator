@@ -1,2 +1,4 @@
-# "[lores](./)" Directory.
-In this directory ("[lores](./)") will be created lore files.
+# lores
+
+Lore files are created here automatically when admins use `/lore-create`.
+
