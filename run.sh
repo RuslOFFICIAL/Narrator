@@ -1,27 +1,27 @@
 #!/bin/bash
-[ -n "$BASH_VERSION" ] && set +H
+[ -n "${BASH_VERSION}" ] && set +H
 cd "$(dirname "$0")" || exit
 
 # Variables.
 SCRIPT_NAME="$(basename "$0")"
-SCRIPT_PATH="./$SCRIPT_NAME"
+SCRIPT_PATH="./${SCRIPT_NAME}"
 MAIN_SCRIPT_NAME="narrator.js"
-MAIN_SCRIPT="./$MAIN_SCRIPT_NAME"
+MAIN_SCRIPT="./${MAIN_SCRIPT_NAME}"
 FILE_PACKAGE_NAME="package.json"
-FILE_PACKAGE="./$FILE_PACKAGE_NAME"
+FILE_PACKAGE="./${FILE_PACKAGE_NAME}"
 ENV_FILE_NAME=".env"
-ENV_FILE="./$ENV_FILE_NAME"
+ENV_FILE="./${ENV_FILE_NAME}"
 
 BOT_WATCH_TARGETS=(
-	"$MAIN_SCRIPT_NAME"
-	"$FILE_PACKAGE_NAME"
-	"$ENV_FILE_NAME"
+	"${MAIN_SCRIPT_NAME}"
+	"${FILE_PACKAGE_NAME}"
+	"${ENV_FILE_NAME}"
 	"commands"
 	"locales"
 )
 
 DATA_DIR="data"
-CONF_FILE="$DATA_DIR/run.conf"
+CONF_FILE="${DATA_DIR}/run.conf"
 
 WATCH_FILES=""
 NM_PID=""
@@ -99,7 +99,7 @@ if [ ! -t 1 ] || [ -n "${NO_COLOR:-}" ]; then
 		C_BG_BLACK C_BG_RED C_BG_GREEN C_BG_YELLOW C_BG_BLUE C_BG_MAGENTA C_BG_CYAN C_BG_WHITE \
 		C_BG_BRIGHT_BLACK C_BG_GRAY C_BG_BRIGHT_RED C_BG_BRIGHT_GREEN C_BG_BRIGHT_YELLOW C_BG_BRIGHT_BLUE C_BG_BRIGHT_MAGENTA C_BG_BRIGHT_CYAN C_BG_BRIGHT_WHITE \
 		C_ORANGE; do
-		eval "$_c=''"
+		eval "${_c}=''"
 	done
 	unset _c
 fi
@@ -111,7 +111,7 @@ say_err()	{ echo -e "${C_RED}$*${C_RESET}"; }
 
 # Functions.
 add_watch() {
-	WATCH_FILES="${WATCH_FILES:+$WATCH_FILES }$1"
+	WATCH_FILES="${WATCH_FILES:+${WATCH_FILES} }$1"
 }
 
 get_mtime() {
@@ -119,23 +119,23 @@ get_mtime() {
 }
 
 get_conf() {
-	sed -n "s/^$1=//p" "$CONF_FILE" 2>/dev/null | tail -n 1
+	sed -n "s/^$1=//p" "${CONF_FILE}" 2>/dev/null | tail -n 1
 }
 
 # Prints "<file> <mtime>" per watched file.
 get_snapshot() {
-	for f in $WATCH_FILES; do
-		printf '%s %s\n' "$f" "$(get_mtime "$f")"
+	for f in ${WATCH_FILES}; do
+		printf '%s %s\n' "${f}" "$(get_mtime "${f}")"
 	done
 }
 
 # Prints the first watched file that differs from the initial snapshot.
 get_changed() {
-	for f in $WATCH_FILES; do
-		cur=$(get_mtime "$f")
-		old=$(printf '%s\n' "$INITIAL_SNAPSHOT" | sed -n "s/^$f //p")
-		if [ "$cur" != "$old" ]; then
-			echo "$f"
+	for f in ${WATCH_FILES}; do
+		cur=$(get_mtime "${f}")
+		old=$(printf '%s\n' "${INITIAL_SNAPSHOT}" | sed -n "s/^${f} //p")
+		if [ "${cur}" != "${old}" ]; then
+			echo "${f}"
 			return
 		fi
 	done
@@ -143,29 +143,29 @@ get_changed() {
 
 # Gracefully stops nodemon.
 stop_nodemon() {
-	[ -n "$NM_PID" ] || return 0
-	kill -0 "$NM_PID" 2>/dev/null || return 0
-	kill_tree "$NM_PID"
-	command -v pkill >/dev/null 2>&1 && pkill -TERM -P "$NM_PID" 2>/dev/null
-	kill -TERM "$NM_PID" 2>/dev/null
+	[ -n "${NM_PID}" ] || return 0
+	kill -0 "${NM_PID}" 2>/dev/null || return 0
+	kill_tree "${NM_PID}"
+	command -v pkill >/dev/null 2>&1 && pkill -TERM -P "${NM_PID}" 2>/dev/null
+	kill -TERM "${NM_PID}" 2>/dev/null
 	TRIES=0
-	while kill -0 "$NM_PID" 2>/dev/null; do
+	while kill -0 "${NM_PID}" 2>/dev/null; do
 		TRIES=$((TRIES + 1))
-		if [ "$TRIES" -ge 5 ]; then
-			command -v pkill >/dev/null 2>&1 && pkill -KILL -P "$NM_PID" 2>/dev/null
-			kill -9 "$NM_PID" 2>/dev/null
+		if [ "${TRIES}" -ge 5 ]; then
+			command -v pkill >/dev/null 2>&1 && pkill -KILL -P "${NM_PID}" 2>/dev/null
+			kill -9 "${NM_PID}" 2>/dev/null
 			break
 		fi
 		sleep 1
 	done
-	wait "$NM_PID" 2>/dev/null
+	wait "${NM_PID}" 2>/dev/null
 }
 
 is_run_sh() {
 	if [ -r "/proc/$1/cmdline" ]; then
-		tr '\0' ' ' < "/proc/$1/cmdline" | grep -q "$SCRIPT_NAME"
+		tr '\0' ' ' < "/proc/$1/cmdline" | grep -q "${SCRIPT_NAME}"
 	else
-		ps -p "$1" -o command= 2>/dev/null | grep -q "$SCRIPT_NAME"
+		ps -p "$1" -o command= 2>/dev/null | grep -q "${SCRIPT_NAME}"
 	fi
 }
 
@@ -173,7 +173,7 @@ cleanup() {
 	trap '' EXIT INT TERM HUP
 	stop_nodemon
 	if [ "$$" = "$(get_conf PID)" ]; then
-		rm -f "$CONF_FILE"
+		rm -f "${CONF_FILE}"
 	fi
 }
 
@@ -183,8 +183,8 @@ log_forced_end() {
 
 kill_tree() {
 	WINPID=$(cat "/proc/$1/winpid" 2>/dev/null)
-	if [ -n "$WINPID" ] && command -v taskkill >/dev/null 2>&1; then
-		taskkill //F //T //PID "$WINPID" >/dev/null 2>&1
+	if [ -n "${WINPID}" ] && command -v taskkill >/dev/null 2>&1; then
+		taskkill //F //T //PID "${WINPID}" >/dev/null 2>&1
 		log_forced_end "Updated File"
 	fi
 }
@@ -192,13 +192,13 @@ kill_tree() {
 # Files that restart the bot when changed.
 get_bot_snapshot() {
 	for target in "${BOT_WATCH_TARGETS[@]}"; do
-		if [ -d "$target" ]; then
-			find "$target" -type f -name '*.js' 2>/dev/null
+		if [ -d "${target}" ]; then
+			find "${target}" -type f -name '*.js' 2>/dev/null
 		else
-			printf '%s\n' "$target"
+			printf '%s\n' "${target}"
 		fi
 	done | while IFS= read -r f; do
-		printf '%s %s\n' "$f" "$(get_mtime "$f")"
+		printf '%s %s\n' "${f}" "$(get_mtime "${f}")"
 	done
 }
 
@@ -207,13 +207,13 @@ wait_for_changes() {
 	SNAP=$(get_bot_snapshot)
 	while true; do
 		CHANGED_FILE=$(get_changed)
-		if [ -n "$CHANGED_FILE" ]; then
+		if [ -n "${CHANGED_FILE}" ]; then
 			stty sane 2>/dev/null
-			say_warn "\nChanges detected in '$CHANGED_FILE'. Restarting completely...\n"
+			say_warn "\nChanges detected in '${CHANGED_FILE}'. Restarting completely...\n"
 			trap - EXIT
-			exec bash "$SCRIPT_PATH"
+			exec bash "${SCRIPT_PATH}"
 		fi
-		[ "$(get_bot_snapshot)" != "$SNAP" ] && return 0
+		[ "$(get_bot_snapshot)" != "${SNAP}" ] && return 0
 		sleep 1
 	done
 }
@@ -223,25 +223,25 @@ main() {
 	exec 3<&0
 
 	# Add watched files.
-	add_watch "$SCRIPT_NAME"
+	add_watch "${SCRIPT_NAME}"
 	
 	# Take the snapshot first.
 	INITIAL_SNAPSHOT=$(get_snapshot)
 
 	# Stop any other running instances.
-	if [ -f "$CONF_FILE" ]; then
+	if [ -f "${CONF_FILE}" ]; then
 		OLD_PID=$(get_conf PID)
-		if [ -n "$OLD_PID" ] && [ "$OLD_PID" != "$$" ] && kill -0 "$OLD_PID" 2>/dev/null && is_run_sh "$OLD_PID"; then
-			say_warn "Stopping previous instance (PID: $OLD_PID)...\n"
-			kill -15 "$OLD_PID" 2>/dev/null
+		if [ -n "${OLD_PID}" ] && [ "${OLD_PID}" != "$$" ] && kill -0 "${OLD_PID}" 2>/dev/null && is_run_sh "${OLD_PID}"; then
+			say_warn "Stopping previous instance (PID: ${OLD_PID})...\n"
+			kill -15 "${OLD_PID}" 2>/dev/null
 			sleep 1
-			kill -0 "$OLD_PID" 2>/dev/null && kill -9 "$OLD_PID" 2>/dev/null
+			kill -0 "${OLD_PID}" 2>/dev/null && kill -9 "${OLD_PID}" 2>/dev/null
 		fi
 	fi
 
 	# Write fresh config.
-	mkdir -p "$DATA_DIR"
-	echo "PID=$$" > "$CONF_FILE"
+	mkdir -p "${DATA_DIR}"
+	echo "PID=$$" > "${CONF_FILE}"
 	export RUN_SH_PID=$$
 	trap cleanup EXIT
 	trap 'exit 143' INT TERM HUP
@@ -249,8 +249,8 @@ main() {
 	say_warn "Make sure there is only one host of bot!"
 
 	# Install dependencies.
-	if [ ! -f "$FILE_PACKAGE" ]; then
-		say_warn "\nFile '$FILE_PACKAGE_NAME' not found."
+	if [ ! -f "${FILE_PACKAGE}" ]; then
+		say_warn "\nFile '${FILE_PACKAGE_NAME}' not found."
 		npm init -y
 	fi
 
@@ -267,30 +267,30 @@ main() {
 
 	# A watched file may have changed while installing.
 	CHANGED_FILE=$(get_changed)
-	if [ -n "$CHANGED_FILE" ]; then
-		say_warn "\nChanges detected in '$CHANGED_FILE'. Restarting completely...\n"
+	if [ -n "${CHANGED_FILE}" ]; then
+		say_warn "\nChanges detected in '${CHANGED_FILE}'. Restarting completely...\n"
 		trap - EXIT
-		exec bash "$SCRIPT_PATH"
+		exec bash "${SCRIPT_PATH}"
 	fi
 
 	# Run the bot in a loop and react to its exit code.
 	while true; do
 		BOT_SNAPSHOT=$(get_bot_snapshot)
-		node "$MAIN_SCRIPT" <&3 3<&- &
+		node "${MAIN_SCRIPT}" <&3 3<&- &
 		NM_PID=$!
 		RESTART_BOT=""
 
 		# Watch for file changes while the bot is running.
-		while kill -0 "$NM_PID" 2>/dev/null; do
+		while kill -0 "${NM_PID}" 2>/dev/null; do
 			CHANGED_FILE=$(get_changed)
-			if [ -n "$CHANGED_FILE" ]; then
+			if [ -n "${CHANGED_FILE}" ]; then
 				stop_nodemon
 				stty sane 2>/dev/null
-				say_warn "\nChanges detected in '$CHANGED_FILE'. Restarting completely..."
+				say_warn "\nChanges detected in '${CHANGED_FILE}'. Restarting completely..."
 				trap - EXIT
-				exec bash "$SCRIPT_PATH"
+				exec bash "${SCRIPT_PATH}"
 			fi
-			if [ "$(get_bot_snapshot)" != "$BOT_SNAPSHOT" ]; then
+			if [ "$(get_bot_snapshot)" != "${BOT_SNAPSHOT}" ]; then
 				say_warn "\nBot files changed. Restarting bot..."
 				stop_nodemon
 				RESTART_BOT=1
@@ -299,16 +299,16 @@ main() {
 			sleep 1
 		done
 
-		if [ -n "$RESTART_BOT" ]; then
+		if [ -n "${RESTART_BOT}" ]; then
 			STATUS=42
 		else
-			wait "$NM_PID" 2>/dev/null
+			wait "${NM_PID}" 2>/dev/null
 			STATUS=$?
 		fi
 		NM_PID=""
 		stty sane 2>/dev/null
 
-		case "$STATUS" in
+		case "${STATUS}" in
 			0)
 				say_ok "\nBot exited (Status 0). Exiting watcher...\n"
 				return 0
@@ -323,10 +323,10 @@ main() {
 			44)
 				say_ok "\nRestarting watcher (Status 44)...\n"
 				trap - EXIT
-				exec bash "$SCRIPT_PATH"
+				exec bash "${SCRIPT_PATH}"
 				;;
 			*)
-				say_err "\nBot crashed (Status $STATUS). Waiting for changes...\n"
+				say_err "\nBot crashed (Status ${STATUS}). Waiting for changes...\n"
 				wait_for_changes
 				;;
 		esac
