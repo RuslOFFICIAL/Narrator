@@ -67,11 +67,62 @@ Full command formats, including the terminal console commands, are in [docs/form
 
 ## Requirements
 
-- [Node.js](https://nodejs.org/) 22 (the version used by the included Dockerfile)
+- [Node.js](https://nodejs.org/) 22 (the version used by the included Dockerfile), or Docker
 - A Discord bot application and its token, from the [Discord Developer Portal](https://discord.com/developers/applications)
-- The **Server Members Intent** enabled for the bot in the Developer Portal (the bot uses the Guilds, Guild Voice States, and Guild Members intents)
 
-The bot needs permissions on your server to match the features you use: Manage Roles (selected roles), Kick Members and Create Invite (lottery kick), and Connect and Speak (voice and soundboard).
+## Setting up the bot on Discord
+
+### 1. Create the application
+
+1. Open the [Developer Portal](https://discord.com/developers/applications) and click **New Application**.
+2. Go to the **Bot** tab. Click **Reset Token** and copy the token. You will put it in `.env` as `DISCORD_TOKEN`. **Never share or commit it.**
+
+### 2. Enable the intent
+
+On the **Bot** tab, under **Privileged Gateway Intents**, turn on:
+
+| Intent | Needed? |
+| --- | --- |
+| **Server Members Intent** | **Yes.** The bot uses the Guild Members intent. Without it, login fails with a `DisallowedIntents` error. |
+| Presence Intent | No |
+| Message Content Intent | No. The bot only uses slash commands and never reads messages. |
+
+The Guilds and Guild Voice States intents are not privileged, so there is nothing to enable for them.
+
+### 3. Invite the bot to your server
+
+Go to **OAuth2 > URL Generator** and select:
+
+- **Scopes:** `bot` and `applications.commands`
+- **Bot permissions:** see the table below
+
+Open the generated URL and pick your server. Slash commands are registered globally on startup, so they can take a little while to appear the first time.
+
+### Bot permissions
+
+| Permission | Why the bot needs it |
+| --- | --- |
+| **View Channels** | See the channels it works in. |
+| **Send Messages** | Terminal `echo` command, which posts to a channel. |
+| **Send Messages in Threads** | Same as above, when the target is a thread. |
+| **Embed Links** | Links inside lore snippets and replies show their previews. |
+| **Attach Files** | Long `/lore-list` and `/role-list` output is sent as a `.txt` file. |
+| **Read Message History** | Terminal `edit` command, which fetches a message the bot sent so it can edit it. |
+| **Manage Roles** | Selected roles (`/role-give`, `/role-take`, `/role-create`). |
+| **Kick Members** | `/lottery-kick`. |
+| **Create Instant Invite** | `/lottery-kick`, which creates a one-time invite for the kicked user. |
+| **Connect** | Joining voice channels. |
+| **Speak** | Playing sounds in voice channels. |
+
+If you don't plan to use a feature, you can leave out its permissions. For example, skip Kick Members and Create Instant Invite if you won't use `/lottery-kick`.
+
+### 4. Check the role order
+
+Open **Server Settings > Roles** and drag the bot's role **above** every role it should hand out. Discord only lets a bot manage roles below its own highest role, and the bot also refuses roles above it.
+
+### 5. Channel permissions
+
+Permissions given to the bot's role can be overridden per channel or category. If something works in one channel but not another, check that channel's permission overrides for the bot. For voice, the bot needs **Connect** and **Speak** in the specific voice channel.
 
 ## Installation
 
@@ -134,6 +185,17 @@ Put `.mp3` files in the [sounds/](sounds/) folder. They then show up as choices 
 ## Lore
 
 Lore snippets are stored per server and per language in the [lores/](lores/) folder. They are written by server admins using `/lore-create`, not by the bot's author.
+
+## Troubleshooting
+
+| Problem | What to check |
+| --- | --- |
+| Bot fails to start with `DisallowedIntents` | Enable the **Server Members Intent** in the Developer Portal. |
+| Slash commands don't show up | Re-invite the bot with the `applications.commands` scope, and wait a few minutes. |
+| "The bot needs the Manage Roles permission" | Give the bot **Manage Roles** and move its role above the roles it should manage. |
+| `/lottery-kick` kicks but no invite is sent | The bot needs **Create Instant Invite** in the channel where the command was used. |
+| Bot can't join a voice channel | Check **View Channel**, **Connect** and **Speak** for that voice channel. |
+| Terminal `edit` says it can't find the message | The bot needs **View Channel** and **Read Message History** in that channel. |
 
 ## Contributing
 
