@@ -10,7 +10,7 @@ const {
 	getRolesMaxPerGuild, getRolesMaxFileBytes,
 	getLoreMaxBytes, getLoreFilePath, getSoundFilePath, joinVoice, setupPlayerEvents,
 	shutdown: _shutdown, restart: _restart, loginWithRetry
-} = require('./commands/helpers.js');
+} = require('./lib/helpers.js');
 
 // Wrapper functions to keep context clean for "executionContext".
 const consoleLog = (...args) => _consoleLog(undefined, ...args);
