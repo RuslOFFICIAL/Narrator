@@ -1,7 +1,7 @@
 // Dependencies.
 const { SlashCommandBuilder, ChannelType, MessageFlags, AttachmentBuilder } = require('discord.js');
 const { createAudioPlayer, createAudioResource, VoiceConnectionStatus } = require('@discordjs/voice');
-const { isIgnorableInteractionError } = require('./helpers');
+const { isIgnorableInteractionError } = require('../lib/helpers.js');
 const fs = require('fs');
 const path = require('path');
 
