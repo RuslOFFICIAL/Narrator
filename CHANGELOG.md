@@ -13,6 +13,7 @@ Each version's date is the date of its last commit. The project uses its own ver
 ### Changed
 - Expanded `README.md` and the README files in `lores/` and `sounds/`.
 - License in `package.json` from ISC to GPL.
+- Updates `help` locales in Discors and Terminal.
 
 ## [13.3.0] - 2026-11-28
 
