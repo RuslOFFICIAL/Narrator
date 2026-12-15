@@ -46,33 +46,33 @@ const ROLE_TAKE_ERRORS = {
 function getHelpText(colorize) {
 	return `${colorize('magenta', 'Commands')}:\n
 ${colorize('magenta', 'BOT')}:
-- ${colorize('blue', 'help')}: Show terminal commands.
-- ${colorize('blue', 'status')}: Status of the bot.
-- ${colorize('blue', 'ping')}: Check bot latency.
-- ${colorize('blue', 'clear')}: Clear the terminal screen.
-- ${colorize('blue', 'discord-commands')}: Turn Discord command handling on or off on this host.
-- ${colorize('blue', 'exit/shutdown')}: Shut down the bot.
-- ${colorize('blue', 'stop')}: Completely end the process.
-- ${colorize('blue', 'restart')}: Restart the bot.
-- ${colorize('blue', 'reboot')}: Restart the bot and the watcher script.
+- ${colorize('blue', 'help')} - Show terminal commands.
+- ${colorize('blue', 'status')} - Status of the bot.
+- ${colorize('blue', 'ping')} - Check bot latency.
+- ${colorize('blue', 'clear')} - Clear the terminal screen.
+- ${colorize('blue', 'discord-commands')} - Turn Discord command handling on or off on this host.
+- ${colorize('blue', 'exit/shutdown')} - Shut down the bot.
+- ${colorize('blue', 'stop')} - Completely end the process.
+- ${colorize('blue', 'restart')} - Restart the bot.
+- ${colorize('blue', 'reboot')} - Restart the bot and the watcher script.
 \n${colorize('magenta', 'SERVER')}:
-- ${colorize('blue', 'echo')}: Send a message to a specific channel by ID or edit a message by ID.
-- ${colorize('blue', 'info')}: Show bot info.
-- ${colorize('blue', 'role-create')}: Create a role and add it to a server's selected roles.
-- ${colorize('blue', 'role-give')}: Give a selected role to a member.
-- ${colorize('blue', 'role-take')}: Take a selected role from a member.
-- ${colorize('blue', 'role-add')}: Add a role to a server's selected roles.
-- ${colorize('blue', 'role-remove')}: Remove a role from server's selected roles.
-- ${colorize('blue', 'role-list')}: List server's selected roles.
-- ${colorize('blue', 'lore')}: Print a random lore snippet.
-- ${colorize('blue', 'lore-list')}: Lists lore snippets.
-- ${colorize('blue', 'lore-create')}: Create lore file for a guild.
-- ${colorize('blue', 'lore-remove')}: Remove a specific lore snippet.
-- ${colorize('blue', 'voice-join')}: Connect bot to specified voice channel by ID.
-- ${colorize('blue', 'voice-leave')}: Disconnect bot from voice channel.
-- ${colorize('blue', 'soundboard-play')}: Play the specified soundboard audio.
-- ${colorize('blue', 'soundboard-stop')}: Stop playing the soundboard audio.
-- ${colorize('blue', 'soundboard-volume')}: Set playback volume (0-100).
+- ${colorize('blue', 'echo')} - Send a message to a specific channel by ID or edit a message by ID.
+- ${colorize('blue', 'info')} - Show bot info.
+- ${colorize('blue', 'role-create')} - Create a role and add it to a server's selected roles.
+- ${colorize('blue', 'role-give')} - Give a selected role to a member.
+- ${colorize('blue', 'role-take')} - Take a selected role from a member.
+- ${colorize('blue', 'role-add')} - Add a role to a server's selected roles.
+- ${colorize('blue', 'role-remove')} - Remove a role from server's selected roles.
+- ${colorize('blue', 'role-list')} - List server's selected roles.
+- ${colorize('blue', 'lore')} - Print a random lore snippet.
+- ${colorize('blue', 'lore-list')} - Lists lore snippets.
+- ${colorize('blue', 'lore-create')} - Create lore file for a guild.
+- ${colorize('blue', 'lore-remove')} - Remove a specific lore snippet.
+- ${colorize('blue', 'voice-join')} - Connect bot to specified voice channel by ID.
+- ${colorize('blue', 'voice-leave')} - Disconnect bot from voice channel.
+- ${colorize('blue', 'soundboard-play')} - Play the specified soundboard audio.
+- ${colorize('blue', 'soundboard-stop')} - Stop playing the soundboard audio.
+- ${colorize('blue', 'soundboard-volume')} - Set playback volume (0-100).
 \nCheck command formats in file ${colorize('magenta', `"${formatsMd}"`)}.`;
 }
 
