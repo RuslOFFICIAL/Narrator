@@ -11,12 +11,15 @@ FILE_PACKAGE_NAME="package.json"
 FILE_PACKAGE="./${FILE_PACKAGE_NAME}"
 ENV_FILE_NAME=".env"
 ENV_FILE="./${ENV_FILE_NAME}"
+HELPERS_SCRIPT_NAME="helpers.js"
+HELPERS_SCRIPT="./lib/${HELPERS_SCRIPT_NAME}"
 
 BOT_WATCH_TARGETS=(
 	"${MAIN_SCRIPT_NAME}"
 	"${FILE_PACKAGE_NAME}"
 	"${ENV_FILE_NAME}"
 	"commands"
+	"lib"
 	"locales"
 )
 
@@ -178,7 +181,7 @@ cleanup() {
 }
 
 log_forced_end() {
-	node -e "require('./commands/helpers.js').writeCenteredLog('End of the session (' + process.argv[1] + ')')" "${1:-Forced Stop}" 2>/dev/null
+	node -e "require('${HELPERS_SCRIPT}').writeCenteredLog('End of the session (' + process.argv[1] + ')')" "${1:-Forced Stop}" 2>/dev/null
 }
 
 kill_tree() {
@@ -260,8 +263,8 @@ main() {
 	say_info "\nInstalling dependencies..."
 	npm install
 
-	say_info "\nRunning vulnerability audit check..."
-	npm audit --omit=dev || true
+	say_info "\nRunning vulnerability audit and fix..."
+	npm audit fix --omit=dev || true
 
 	echo
 
