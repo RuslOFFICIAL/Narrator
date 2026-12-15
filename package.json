@@ -1,9 +1,9 @@
 {
 	"name": "narrator",
-	"version": "13.3.0",
+	"version": "13.4.0",
 	"description": "Narrator bot for Discord.",
 	"main": "narrator.js",
-	"author": "Rusl",
+	"author": "Rusl_OFFICIAL (aka RuslOFFICIAL)",
 	"license": "GPL",
 	"type": "commonjs",
 	"dependencies": {
