@@ -2,32 +2,32 @@ module.exports = {
 	// Long texts.
 	helpText: `Narrator Bot Commands\n
 General Commands:
-/help - Shows the bot commands.
-/info - Information about the lore.
+\`/help\` - Shows the bot commands.
+\`/info\` - Information about the lore.
 \nGuild Commands:
-/role-create: Create a role and add it to a server's selected roles.
-/role-give: Give a selected role to a member.
-/role-take: Take a selected role from a member.
-/role-add: Add a role to a server's selected roles.
-/role-remove: Remove a role from server's selected roles.
-/role-list: List server's selected roles.
-/lottery-kick - {kickChance}% chance to be kicked from the server. Good luck!
-/lore - Tells one of the parts of the server lore.
-/lore-list - Lists lore snippets.
-/lore-create - Add a new lore snippet to a server file.
-/lore-remove: Remove a specific lore snippet.
-/voice-join - Joins the selected voice channel.
-/voice-leave - Leaves the voice channel.
-/soundboard-play - Plays the selected sound in the voice channel.
-/soundboard-stop - Stops the sound in the voice channel.
-/soundboard-volume - Sets the playback volume.`,
+\`/role-create\` - Create a role and add it to a server's selected roles.
+\`/role-give\` - Give a selected role to a member.
+\`/role-take\` - Take a selected role from a member.
+\`/role-add\` - Add a role to a server's selected roles.
+\`/role-remove\` - Remove a role from server's selected roles.
+\`/role-list\` - List server's selected roles.
+\`/lottery-kick\` - {kickChance}% chance to be kicked from the server. Good luck!
+\`/lore\` - Tells one of the parts of the server lore.
+\`/lore-list\` - Lists lore snippets.
+\`/lore-create\` - Add a new lore snippet to a server file.
+\`/lore-remove\` - Remove a specific lore snippet.
+\`/voice-join\` - Joins the selected voice channel.
+\`/voice-leave\` - Leaves the voice channel.
+\`/soundboard-play\` - Plays the selected sound in the voice channel.
+\`/soundboard-stop\` - Stops the sound in the voice channel.
+\`/soundboard-volume\` - Sets the playback volume.`,
 	
 	infoText: `Servers' lores are written by members on server with the "Manage Server" or "Administrator" permission.
 They are not created by the creator of the "Narrator" bot.`,	
 	
 	// Bot texts.
 	replyBotLoading: `The bot is still loading. Please wait.`,
-	replyDiscordCommandsDisabled: `Discord commands are currently disabled.`,
+	replyDiscordCommandsDisabled: `Discord commands are currently disabled on responded host.`,
 	replyCommandError: `Failed to execute the command [{commandName}]. Try again later.`,
 	replyGuild: `This command can only be used on servers!`,
 	replyVoiceNotFound: `Failed to find a voice channel with ID "{channelId}". Make sure the bot is on that server.`,
