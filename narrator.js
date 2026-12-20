@@ -9,7 +9,7 @@ const {
 	getAllGuildRoles, getGuildRoles, addGuildRole, removeGuildRole, validateRoleSelection, createSelectedRole, giveGuildRole, takeGuildRole, colorize, roleColorEmoji,
 	getRolesMaxPerGuild, getRolesMaxFileBytes,
 	getLoreMaxBytes, getLoreFilePath, getSoundFilePath, joinVoice, setupPlayerEvents,
-	shutdown: _shutdown, restart: _restart, loginWithRetry
+	shutdown: _shutdown, restart: _restart, loginWithRetry, cancelRejoin
 } = require('./lib/helpers.js');
 
 // Wrapper functions to keep context clean for "executionContext".
@@ -69,11 +69,8 @@ process.on('unhandledRejection', err => {
 
 process.on('uncaughtException', err => {
 	consoleLog(`${getTimestamp()} ${colorize('red', 'Uncaught exception')}: `, err);
-	try {
-		shutdown(1);
-	} catch (e) {
-		process.exit(1);
-	}
+	setTimeout(() => process.exit(1), 10000).unref();
+	shutdown(1).catch(() => process.exit(1));
 });
 
 try { if (process.stdin.isTTY) process.stdin.setRawMode(false); } catch (err) { }
@@ -144,7 +141,7 @@ const CONFIG = {
 
 	statusBot: parseEnv('STATUS', 'online'),
 	statusName: parseEnv('STATUS_NAME', 'Narrator'),
-	statusType: parseEnv('STATUS_TYPE', 'Playing'),
+	statusType: parseEnv('STATUS_TYPE', 'Playing', v => v.charAt(0).toUpperCase() + v.slice(1).toLowerCase()),
 	statusUrl: parseEnv('STATUS_URL', ''),
 
 	kickChance: parseEnv('KICK_CHANCE', 10, parseIntRange(0, 100)),
@@ -177,7 +174,7 @@ const executionContext = {
 	getAllGuildRoles, getGuildRoles, addGuildRole, removeGuildRole, validateRoleSelection, createSelectedRole, giveGuildRole, takeGuildRole, colorize, roleColorEmoji,
 	getRolesMaxPerGuild, getRolesMaxFileBytes,
 	getLoreMaxBytes: () => CONFIG.loreMaxFileBytes, getLoreFilePath, getSoundFilePath, joinVoice, setupPlayerEvents,
-	shutdown, restart, rl, loadSafeModule
+	shutdown, restart, cancelRejoin, rl, loadSafeModule
 };
 
 // Run this code after the client is ready.
@@ -195,9 +192,10 @@ client.once('clientReady', async () => {
 		consoleLog(`${getTimestamp()} ${colorize('cyan', 'Setting bot status up...')}`);
 		const statusText = `${CONFIG.statusName || 'Narrator'} | ${packageJson.version}`;
 
+		const resolvedType = ActivityType[CONFIG.statusType];
 		const activityConfig = {
 			name: statusText,
-			type: ActivityType[CONFIG.statusType] ?? ActivityType.Playing
+			type: typeof resolvedType === 'number' ? resolvedType : ActivityType.Playing
 		};
 
 		if (CONFIG.statusType === 'Streaming' && CONFIG.statusUrl && CONFIG.statusUrl.trim() !== '') {

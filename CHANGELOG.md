@@ -4,6 +4,11 @@ All notable changes to Narrator are listed here, newest first.
 
 Each version's date is the date of its last commit. The project uses its own version numbers, which are set only in `package.json`.
 
+## [Unreleased]
+
+### Fixed
+- Bugs.
+
 ## [13.4.0] - 2026-12-15
 
 ### Added

@@ -1075,7 +1075,8 @@ async function terminalVoiceJoin(subCmd, args, context) {
 }
 
 async function terminalVoiceLeave(subCmd, args, context) {
-	const { voiceConnections, guildPlayers, guildVolumes, saveVoiceState, getCurrentVolume, colorize, consoleLog, getTimestamp } = context;
+	const { client, voiceConnections, guildPlayers, guildVolumes, saveVoiceState, getCurrentVolume, cancelRejoin, colorize, consoleLog, getTimestamp } = context;
+
 	const leaveGuildId = args[1];
 	const leaveGuild = (gId) => {
 		const conn = voiceConnections.get(gId);
@@ -1088,6 +1089,7 @@ async function terminalVoiceLeave(subCmd, args, context) {
 
 	if (!leaveGuildId) {
 		// Global: voice-leave
+		for (const gId of client.guilds.cache.keys()) cancelRejoin(gId);
 		for (const gId of [...voiceConnections.keys()]) {
 			leaveGuild(gId);
 		}
@@ -1098,6 +1100,7 @@ async function terminalVoiceLeave(subCmd, args, context) {
 	}
 
 	// Specific Guild: voice-leave [GUILD_ID]
+	cancelRejoin(leaveGuildId);
 	if (!voiceConnections.has(leaveGuildId)) {
 		consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', `Bot is not connected to a voice channel in guild ID '${leaveGuildId}'.`)}`);
 		return;

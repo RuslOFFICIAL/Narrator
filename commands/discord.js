@@ -835,9 +835,10 @@ async function commandVoiceJoin(interaction, context) {
 }
 
 async function commandVoiceLeave(interaction, context) {
-	const { getLocText, saveVoiceState, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isWhitelistNot, isSelectedRoleNot, isGuildNot, isVoiceNot, voiceConnections, guildPlayers, guildVolumes, currentVolume } = context;
+	const { getLocText, saveVoiceState, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isWhitelistNot, isSelectedRoleNot, isGuildNot, isVoiceNot, cancelRejoin, voiceConnections, guildPlayers, guildVolumes, currentVolume } = context;
 	
 	try {
+		cancelRejoin(interaction.guildId);
 		if (await isGuildNot(interaction)) return;
 		if (await isVoiceNot(interaction, voiceConnections)) return;
 		if (await isSelectedRoleNot(interaction)) return;
@@ -850,7 +851,7 @@ async function commandVoiceLeave(interaction, context) {
 		try { connection?.destroy(); } catch (err) {}
 		saveVoiceState(voiceConnections, guildPlayers, guildVolumes, currentVolume);
 		
-		consoleLog(`${getTimestamp()} ${colorize('green', `Successfully left voice channel for guild ID '${interaction.guildId}' by @${interaction.user.tag} (${interaction.user.id})>`)}`);
+		consoleLog(`${getTimestamp()} ${colorize('green', `Successfully left voice channel for guild ID '${interaction.guildId}' by @${interaction.user.tag} (${interaction.user.id}).`)}`);
 		await safeReply(interaction, { content: getLocText(interaction, 'replyVoiceLeaveSuccess'), flags: [MessageFlags.Ephemeral] });
 	} catch (err) {
 		await handleCommandError(interaction, err, context);
