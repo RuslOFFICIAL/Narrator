@@ -249,7 +249,7 @@ main() {
 	trap cleanup EXIT
 	trap 'exit 143' INT TERM HUP
 
-	say_warn "Make sure there is only one host of bot!"
+	say_info "Starting '${MAIN_SCRIPT_NAME}'..."
 
 	# Install dependencies.
 	if [ ! -f "${FILE_PACKAGE}" ]; then

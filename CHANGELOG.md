@@ -9,6 +9,9 @@ Each version's date is the date of its last commit. The project uses its own ver
 ### Added
 - `selfDead` to voice connections to make sure bot cannot listen or receive audio.
 
+### Changed
+- Text in `run.sh` from `one host` to `Starting`.
+
 ### Fixed
 - Bugs.
 
