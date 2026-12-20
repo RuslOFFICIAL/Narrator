@@ -13,7 +13,7 @@ Each version's date is the date of its last commit. The project uses its own ver
 - Text in `run.sh` from `one host` to `Starting`.
 
 ### Fixed
-- Bugs.
+- Bugs in both `.js` files and `run.sh`.
 
 ## [13.4.0] - 2026-12-15
 
