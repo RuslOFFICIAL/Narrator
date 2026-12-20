@@ -27,7 +27,7 @@ DATA_DIR="data"
 CONF_FILE="${DATA_DIR}/run.conf"
 
 WATCH_FILES=""
-NM_PID=""
+BOT_PID=""
 
 # ANSI.
 # Text styles.
@@ -144,37 +144,37 @@ get_changed() {
 	done
 }
 
-# Gracefully stops nodemon.
-stop_nodemon() {
-	[ -n "${NM_PID}" ] || return 0
-	kill -0 "${NM_PID}" 2>/dev/null || return 0
-	kill_tree "${NM_PID}"
-	command -v pkill >/dev/null 2>&1 && pkill -TERM -P "${NM_PID}" 2>/dev/null
-	kill -TERM "${NM_PID}" 2>/dev/null
+# Gracefully stops the bot.
+stop_bot() {
+	[ -n "${BOT_PID}" ] || return 0
+	kill -0 "${BOT_PID}" 2>/dev/null || return 0
+	kill_tree "${BOT_PID}" "${1:-Forced Stop}"
+	command -v pkill >/dev/null 2>&1 && pkill -TERM -P "${BOT_PID}" 2>/dev/null
+	kill -TERM "${BOT_PID}" 2>/dev/null
 	TRIES=0
-	while kill -0 "${NM_PID}" 2>/dev/null; do
+	while kill -0 "${BOT_PID}" 2>/dev/null; do
 		TRIES=$((TRIES + 1))
 		if [ "${TRIES}" -ge 5 ]; then
-			command -v pkill >/dev/null 2>&1 && pkill -KILL -P "${NM_PID}" 2>/dev/null
-			kill -9 "${NM_PID}" 2>/dev/null
+			command -v pkill >/dev/null 2>&1 && pkill -KILL -P "${BOT_PID}" 2>/dev/null
+			kill -9 "${BOT_PID}" 2>/dev/null
 			break
 		fi
 		sleep 1
 	done
-	wait "${NM_PID}" 2>/dev/null
+	wait "${BOT_PID}" 2>/dev/null
 }
 
 is_run_sh() {
 	if [ -r "/proc/$1/cmdline" ]; then
-		tr '\0' ' ' < "/proc/$1/cmdline" | grep -q "${SCRIPT_NAME}"
+		tr '\0' ' ' < "/proc/$1/cmdline" | grep -qF -- "${SCRIPT_NAME}"
 	else
-		ps -p "$1" -o command= 2>/dev/null | grep -q "${SCRIPT_NAME}"
+		ps -p "$1" -o command= 2>/dev/null | grep -qF -- "${SCRIPT_NAME}"
 	fi
 }
 
 cleanup() {
 	trap '' EXIT INT TERM HUP
-	stop_nodemon
+	stop_bot
 	if [ "$$" = "$(get_conf PID)" ]; then
 		rm -f "${CONF_FILE}"
 	fi
@@ -188,7 +188,7 @@ kill_tree() {
 	WINPID=$(cat "/proc/$1/winpid" 2>/dev/null)
 	if [ -n "${WINPID}" ] && command -v taskkill >/dev/null 2>&1; then
 		taskkill //F //T //PID "${WINPID}" >/dev/null 2>&1
-		log_forced_end "Updated File"
+		log_forced_end "${2:-Forced Stop}"
 	fi
 }
 
@@ -200,7 +200,7 @@ get_bot_snapshot() {
 		else
 			printf '%s\n' "${target}"
 		fi
-	done | while IFS= read -r f; do
+	done | sort | while IFS= read -r f; do
 		printf '%s %s\n' "${f}" "$(get_mtime "${f}")"
 	done
 }
@@ -222,7 +222,7 @@ wait_for_changes() {
 }
 
 main() {
-	# Keep a copy of the real stdin (console input) for nodemon.
+	# Keep a copy of the real 'stdin' (console input) for the bot.
 	exec 3<&0
 
 	# Add watched files.
@@ -237,7 +237,10 @@ main() {
 		if [ -n "${OLD_PID}" ] && [ "${OLD_PID}" != "$$" ] && kill -0 "${OLD_PID}" 2>/dev/null && is_run_sh "${OLD_PID}"; then
 			say_warn "Stopping previous instance (PID: ${OLD_PID})...\n"
 			kill -15 "${OLD_PID}" 2>/dev/null
-			sleep 1
+			for _ in 1 2 3 4 5 6 7 8 9 10; do
+				kill -0 "${OLD_PID}" 2>/dev/null || break
+				sleep 1
+			done
 			kill -0 "${OLD_PID}" 2>/dev/null && kill -9 "${OLD_PID}" 2>/dev/null
 		fi
 	fi
@@ -280,14 +283,14 @@ main() {
 	while true; do
 		BOT_SNAPSHOT=$(get_bot_snapshot)
 		node "${MAIN_SCRIPT}" <&3 3<&- &
-		NM_PID=$!
+		BOT_PID=$!
 		RESTART_BOT=""
 
 		# Watch for file changes while the bot is running.
-		while kill -0 "${NM_PID}" 2>/dev/null; do
+		while kill -0 "${BOT_PID}" 2>/dev/null; do
 			CHANGED_FILE=$(get_changed)
 			if [ -n "${CHANGED_FILE}" ]; then
-				stop_nodemon
+				stop_bot "Updated File"
 				stty sane 2>/dev/null
 				say_warn "\nChanges detected in '${CHANGED_FILE}'. Restarting completely..."
 				trap - EXIT
@@ -295,7 +298,7 @@ main() {
 			fi
 			if [ "$(get_bot_snapshot)" != "${BOT_SNAPSHOT}" ]; then
 				say_warn "\nBot files changed. Restarting bot..."
-				stop_nodemon
+				stop_bot "Updated File"
 				RESTART_BOT=1
 				break
 			fi
@@ -305,10 +308,10 @@ main() {
 		if [ -n "${RESTART_BOT}" ]; then
 			STATUS=42
 		else
-			wait "${NM_PID}" 2>/dev/null
+			wait "${BOT_PID}" 2>/dev/null
 			STATUS=$?
 		fi
-		NM_PID=""
+		BOT_PID=""
 		stty sane 2>/dev/null
 
 		case "${STATUS}" in
@@ -318,6 +321,7 @@ main() {
 				;;
 			42)
 				say_ok "\nRestarting bot (Status 42)...\n"
+				sleep 1
 				;;
 			43)
 				say_ok "\nBot shut down (Status 43). Waiting for changes...\n"
