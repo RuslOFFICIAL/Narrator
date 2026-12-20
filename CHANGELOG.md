@@ -7,6 +7,7 @@ Each version's date is the date of its last commit. The project uses its own ver
 ## [Unreleased]
 
 ### Added
+- `CONTRIBUTORS.md`.
 - `selfDead` to voice connections to make sure bot cannot listen or receive audio.
 
 ### Changed
