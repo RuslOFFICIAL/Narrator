@@ -13,6 +13,7 @@ Each version's date is the date of its last commit. The project uses its own ver
 ### Changed
 - Text in `run.sh` from `one host` to `Starting`.
 - `dirname "$0"` to `dirname "${0}"`
+- `#!/bin/bash` to `#!/usr/bin/env bash` in `.sh` scripts.
 
 ### Fixed
 - Bugs in `.js` files, `run.sh`, Docker files.
