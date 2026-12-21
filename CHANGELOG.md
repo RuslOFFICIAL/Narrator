@@ -4,6 +4,8 @@ All notable changes to **Narrator** are listed here, newest first.
 
 Each version's date is the date of its last commit. The project uses its own version numbers, which are set only in `package.json`.
 
+## [Unreleased]
+
 ## [13.4.1] - 2026-12-21
 
 ### Added
