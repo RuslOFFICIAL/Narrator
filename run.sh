@@ -16,7 +16,6 @@ HELPERS_SCRIPT="./lib/${HELPERS_SCRIPT_NAME}"
 
 BOT_WATCH_TARGETS=(
 	"${MAIN_SCRIPT_NAME}"
-	"${FILE_PACKAGE_NAME}"
 	"${ENV_FILE_NAME}"
 	"commands"
 	"lib"
@@ -227,6 +226,7 @@ main() {
 
 	# Add watched files.
 	add_watch "${SCRIPT_NAME}"
+	add_watch "${FILE_PACKAGE_NAME}"
 	
 	# Take the snapshot first.
 	INITIAL_SNAPSHOT=$(get_snapshot)

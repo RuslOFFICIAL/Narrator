@@ -1221,6 +1221,11 @@ async function terminalSoundboardVolume(subCmd, args, context) {
 	} else if (args.length >= 3) {
 		// Specific Guild: soundboard-volume [GUILD_ID] [VOLUME]
 		const guildId = args[1];
+		if (!SNOWFLAKE_REGEX.test(guildId)) {
+			consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', 'Invalid guild ID.')}`);
+			return;
+		}
+		
 		const volumePercent = parseInt(args[2], 10);
 		if (isNaN(volumePercent) || volumePercent < 0 || volumePercent > 100) {
 			consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', 'Invalid volume level (0-100).')}`);

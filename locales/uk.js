@@ -83,6 +83,7 @@ module.exports = {
 	replyLotteryKickReason: `На жаль, удача не на Вашій стороні була того разу. Спробуйте знову наступного разу, якщо не страшно.`,
 	replyLotteryKickError: `<@{userId}>\n\nВас не вдалося кікнути. Спробуйте знову.`,
 	replyLotteryKickNo: `<@{userId}>\n\nЩо ж, Ваш кік не сьогодні... Спробуйте знову, якщо не боїтеся.\n\nСпробуєте знову? Все-таки, кік і є виграшем тут.`,
+	replyLotteryKickPending: `Ваше вигнання вже очікується.`,
 	
 	replyLore: `Лор? Ну добре...\n\n{loreSnippet}`,
 	

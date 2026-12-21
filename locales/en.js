@@ -83,6 +83,7 @@ They are not created by the creator of the "Narrator" bot.`,
 	replyLotteryKickReason: `Unfortunately, luck was not on Your side that time. Try again next time, if You're not afraid.`,
 	replyLotteryKickError: `<@{userId}>\n\nFailed to kick You. Try again.`,
 	replyLotteryKickNo: `<@{userId}>\n\nWell, Your kick isn't today... Try again, if You aren't afraid.\n\nWill You try again? After all, a kick is a win here.`,
+	replyLotteryKickPending: `Your kick is already pending.`,
 	
 	replyLore: `Lore? Well, alright...\n\n{loreSnippet}`,
 	

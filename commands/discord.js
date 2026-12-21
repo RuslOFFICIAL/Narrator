@@ -13,6 +13,8 @@ const LORE_EXT = '.js';
 const SOUND_EXT = '.mp3';
 const DISABLED_REPLY_DELAY_MS = 2000;
 
+const pendingKicks = new Set();
+
 const ROLE_ERROR_KEYS = {
 	notFound: 'replyRoleNotFound',
 	everyone: 'replyRoleInvalidEveryone',
@@ -356,6 +358,12 @@ async function commandLotteryKick(interaction, context) {
 		if (await isGuildNot(interaction)) return;
 		if (await isWhitelist(interaction)) return;
 		
+		const kickKey = `${interaction.guildId}:${interaction.user.id}`;
+		if (pendingKicks.has(kickKey)) {
+			await safeReply(interaction, { content: getLocText(interaction, 'replyLotteryKickPending'), flags: [MessageFlags.Ephemeral] });
+			return;
+		}
+		
 		const roll = Math.floor(Math.random() * 100) + 1;
 		if (roll <= CONFIG.kickChance) {
 			if (!interaction.member?.kickable) {
@@ -366,6 +374,9 @@ async function commandLotteryKick(interaction, context) {
 				return;
 			}
 			
+			pendingKicks.add(kickKey);
+			setTimeout(() => pendingKicks.delete(kickKey), 60_000);
+			
 			const kickMsg = getLocText(interaction, 'replyLotteryKickYes', { userId: interaction.user.id });
 			await safeReply(interaction, kickMsg);
 			await new Promise(resolve => setTimeout(resolve, 30000));
@@ -373,7 +384,8 @@ async function commandLotteryKick(interaction, context) {
 				let inviteCode = null;
 				let inviteExpiresAt = null;
 				try {
-					const invite = await interaction.channel.createInvite({ maxAge: 86400, maxUses: 1, unique: true });
+					const inviteChannel = interaction.channel.isThread() ? interaction.channel.parent : interaction.channel;
+					const invite = await inviteChannel.createInvite({ maxAge: 86400, maxUses: 1, unique: true });
 					inviteCode = invite.code;
 					inviteExpiresAt = Date.now() + 86400 * 1000;
 				} catch (err) {
@@ -838,10 +850,10 @@ async function commandVoiceLeave(interaction, context) {
 	const { getLocText, saveVoiceState, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isWhitelistNot, isSelectedRoleNot, isGuildNot, isVoiceNot, cancelRejoin, voiceConnections, guildPlayers, guildVolumes, currentVolume } = context;
 	
 	try {
-		cancelRejoin(interaction.guildId);
 		if (await isGuildNot(interaction)) return;
-		if (await isVoiceNot(interaction, voiceConnections)) return;
 		if (await isSelectedRoleNot(interaction)) return;
+		cancelRejoin(interaction.guildId);
+		if (await isVoiceNot(interaction, voiceConnections)) return;
 		
 		const connection = voiceConnections.get(interaction.guildId);
 		const activePlayer = guildPlayers.get(interaction.guildId);
