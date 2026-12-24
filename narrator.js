@@ -181,7 +181,7 @@ const executionContext = {
 client.once('clientReady', async () => {
 	writeCenteredLog('Start of the session');
 
-	consoleLog(`\nNarrator | ${packageJson.version}`);
+	consoleLog(`\nNarrator | v${packageJson.version}`);
 	consoleLog("Press 'Ctrl+C' to shut down bot.");
 	consoleLog('Print "help" for commands.\n');
 	
@@ -190,7 +190,7 @@ client.once('clientReady', async () => {
 	// Status.
 	try {
 		consoleLog(`${getTimestamp()} ${colorize('cyan', 'Setting bot status up...')}`);
-		const statusText = `${CONFIG.statusName || 'Narrator'} | ${packageJson.version}`;
+		const statusText = `${CONFIG.statusName || 'Narrator'} | v${packageJson.version}`;
 
 		const resolvedType = ActivityType[CONFIG.statusType];
 		const activityConfig = {

@@ -345,7 +345,7 @@ async function commandInfo(interaction, context) {
 	
 	try {
 		const INFO_TEXT = getLocText(interaction, 'infoText');
-		await safeReply(interaction, { content: `Narrator | ${packageJson.version}\n\n${INFO_TEXT}`, flags: [MessageFlags.Ephemeral] });
+		await safeReply(interaction, { content: `Narrator | v${packageJson.version}\n\n${INFO_TEXT}`, flags: [MessageFlags.Ephemeral] });
 	} catch (err) {
 		await handleCommandError(interaction, err, context);
 	}

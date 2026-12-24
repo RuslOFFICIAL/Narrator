@@ -592,7 +592,7 @@ async function terminalEcho(subCmd, args, { client, colorize, consoleLog, getTim
 
 async function terminalInfo(subCmd, args, { locales, defaultLang, packageJson, colorize, consoleLog, getTimestamp }) {
 	const infoText = locales[defaultLang]?.infoText || locales['uk']?.infoText || 'Info text unavailable';
-	consoleLog(`${getTimestamp()} ${colorize('magenta', 'Bot Info')}:\n${colorize('blue', `Narrator | ${packageJson.version}`)}\n\n${infoText}`);
+	consoleLog(`${getTimestamp()} ${colorize('magenta', 'Bot Info')}:\n${colorize('blue', `Narrator | v${packageJson.version}`)}\n\n${infoText}`);
 }
 
 async function terminalRoleCreate(subCmd, args, { client, createSelectedRole, colorize, consoleLog, getTimestamp }) {
