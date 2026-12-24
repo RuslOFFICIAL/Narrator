@@ -76,14 +76,16 @@ ${colorize('magenta', 'BOT')}:
 \nCheck command formats in file ${colorize('magenta', `"${formatsMd}"`)}.`;
 }
 
-function getStatusText(colorize, { client, isBotReady, discordCommandsEnabled, uptime }) {
+function getStatusText(context) {
+	const { client, packageJson, isBotReady, discordCommandsEnabled, botStartTime, formatUptime, colorize } = context;
 	const colorBool = (value, yes, no) => value ? colorize('green', yes) : colorize('red', no);
 
 	return `${colorize('magenta', 'Status')}:
+- ${colorize('blue', 'Bot Version')}: ${packageJson.version ? `v${packageJson.version}` : 'Unknown'}
 - ${colorize('blue', 'Bot is Ready')}: ${colorBool(isBotReady, 'true', 'false')}
 - ${colorize('blue', 'Logged in as')}: ${client.user ? client.user.tag : 'Not yet'}
 - ${colorize('blue', 'Discord Commands')}: ${colorBool(discordCommandsEnabled, 'on', 'off')}
-- ${colorize('blue', 'Uptime')}: ${uptime}
+- ${colorize('blue', 'Uptime')}: ${formatUptime(Date.now() - botStartTime)}
 - ${colorize('blue', 'Server Count')}: ${client.guilds.cache.size}`;
 }
 
@@ -324,7 +326,9 @@ const TERMINAL_COMMANDS = [
 	'soundboard-play', 'soundboard-stop', 'soundboard-volume'
 ];
  
-function completeTerminalLine(line, { client, locales, voiceConnections, guildPlayers, loadSafeModule, getAllGuildRoles, validateRoleSelection, getLoreFilePath }) {
+function completeTerminalLine(line, context) {
+	const { client, locales, voiceConnections, guildPlayers, loadSafeModule, getAllGuildRoles, validateRoleSelection, getLoreFilePath } = context;
+	
 	const lastSep = line.lastIndexOf('&&');
 	const currentSegment = lastSep === -1 ? line : line.slice(lastSep + 2);
 	const [cmd, ...args] = currentSegment.trimStart().split(/\s+/);
@@ -432,20 +436,19 @@ function completeTerminalLine(line, { client, locales, voiceConnections, guildPl
 
 // Terminal commands.
 // Bot.
-async function terminalHelp(subCmd, args, { colorize, consoleLog, getTimestamp }) {
+async function terminalHelp(subCmd, args, context) {
+	const { colorize, consoleLog, getTimestamp } = context;
 	consoleLog(`${getTimestamp()} ${getHelpText(colorize)}`);
 }
 
-async function terminalStatus(subCmd, args, { client, isBotReady, discordCommandsEnabled, botStartTime, formatUptime, colorize, consoleLog, getTimestamp }) {
-	const STATUS_TEXT = getStatusText(colorize, {
-		client,
-		isBotReady,
-		discordCommandsEnabled,
-		uptime: formatUptime(Date.now() - botStartTime)
-	});
-	consoleLog(`${getTimestamp()} ${STATUS_TEXT}`);
+async function terminalStatus(subCmd, args, context) {
+	const { consoleLog, getTimestamp } = context;
+	consoleLog(`${getTimestamp()} ${getStatusText(context)}`);
 }
-async function terminalPing(subCmd, args, { colorize, consoleLog, getTimestamp }) {
+
+async function terminalPing(subCmd, args, context) {
+	const { colorize, consoleLog, getTimestamp } = context;
+	
 	consoleLog(`${getTimestamp()} ${colorize('cyan', 'Pinging...')}`);
 	const host = '8.8.8.8';
 
@@ -494,6 +497,7 @@ async function terminalClear() {
 
 async function terminalDiscordCommands(subCmd, args, context) {
 	const { colorize, consoleLog, getTimestamp } = context;
+	
 	// Usage: discord-commands [on/off]
 	const mode = args[1]?.toLowerCase();
 	if (args.length > 2 || (mode && mode !== 'on' && mode !== 'off')) {
@@ -513,31 +517,41 @@ async function terminalDiscordCommands(subCmd, args, context) {
 	consoleLog(`${getTimestamp()} ${colorize('blue', 'Discord commands')} are now ${colorState(context.discordCommandsEnabled)} on this host.`);
 }
 
-async function terminalShutdown(subCmd, args, { shutdown, colorize, consoleLog, getTimestamp }) {
+async function terminalShutdown(subCmd, args, context) {
+	const { shutdown, colorize, consoleLog, getTimestamp } = context;
+	
 	consoleLog(`${getTimestamp()} ${colorize('cyan', 'Stopping bot via terminal command...')}`);
 	shutdown(43);	// Shutdown with waiting for changes.
 	return true;
 }
 
-async function terminalStop(subCmd, args, { shutdown, colorize, consoleLog, getTimestamp }) {
+async function terminalStop(subCmd, args, context) {
+	const { shutdown, colorize, consoleLog, getTimestamp } = context;
+	
 	consoleLog(`${getTimestamp()} ${colorize('cyan', 'Completely ending process via stop command...')}`);
 	shutdown(0);	// Full bot and watcher shutdown.
 	return true;
 }
 
-async function terminalRestart(subCmd, args, { restart, colorize, consoleLog, getTimestamp }) {
+async function terminalRestart(subCmd, args, context) {
+	const { restart, colorize, consoleLog, getTimestamp } = context;
+	
 	consoleLog(`${getTimestamp()} ${colorize('cyan', 'Restarting bot via terminal command...')}`);
 	restart(42);	// Restart bot.
 	return true;
 }
 
-async function terminalReboot(subCmd, args, { shutdown, colorize, consoleLog, getTimestamp }) {
+async function terminalReboot(subCmd, args, context) {
+	const { shutdown, colorize, consoleLog, getTimestamp } = context;
+	
 	consoleLog(`${getTimestamp()} ${colorize('cyan', 'Rebooting bot and watcher script via terminal command...')}`);
 	shutdown(44);	// Full bot and watcher restart.
 	return true;
 }
 
-async function terminalEcho(subCmd, args, { client, colorize, consoleLog, getTimestamp }) {
+async function terminalEcho(subCmd, args, context) {
+	const { client, colorize, consoleLog, getTimestamp } = context;
+	
 	if (args[1] === '-e') {
 		// Edit Message: echo -e [CHANNEL_ID] [MESSAGE_ID] [EDITED_TEXT]
 		const editChannelId = args[2];
@@ -590,12 +604,16 @@ async function terminalEcho(subCmd, args, { client, colorize, consoleLog, getTim
 	}
 }
 
-async function terminalInfo(subCmd, args, { locales, defaultLang, packageJson, colorize, consoleLog, getTimestamp }) {
+async function terminalInfo(subCmd, args, context) {
+	const { locales, defaultLang, packageJson, colorize, consoleLog, getTimestamp } = context;
+	
 	const infoText = locales[defaultLang]?.infoText || locales['uk']?.infoText || 'Info text unavailable';
 	consoleLog(`${getTimestamp()} ${colorize('magenta', 'Bot Info')}:\n${colorize('blue', `Narrator | v${packageJson.version}`)}\n\n${infoText}`);
 }
 
-async function terminalRoleCreate(subCmd, args, { client, createSelectedRole, colorize, consoleLog, getTimestamp }) {
+async function terminalRoleCreate(subCmd, args, context) {
+	const { client, createSelectedRole, colorize, consoleLog, getTimestamp } = context;
+	
 	// Usage: role-create [GUILD_ID] [ROLE_NAME]
 	const guildId = args[1];
 	const roleName = stripControl(restAfter(subCmd, 2)).trim();
@@ -622,7 +640,9 @@ async function terminalRoleCreate(subCmd, args, { client, createSelectedRole, co
 	}
 }
 
-async function terminalRoleGive(subCmd, args, { client, giveGuildRole, colorize, consoleLog, getTimestamp }) {
+async function terminalRoleGive(subCmd, args, context) {
+	const { client, giveGuildRole, colorize, consoleLog, getTimestamp } = context;
+	
 	// Usage: role-give [GUILD_ID] [USER_ID] [ROLE_ID]
 	const [, guildId, userId, roleId] = args;
 	if (args.length !== 4 || !SNOWFLAKE_REGEX.test(guildId) || !SNOWFLAKE_REGEX.test(userId) || !SNOWFLAKE_REGEX.test(roleId)) {
@@ -651,7 +671,9 @@ async function terminalRoleGive(subCmd, args, { client, giveGuildRole, colorize,
 	}
 }
 
-async function terminalRoleTake(subCmd, args, { client, takeGuildRole, colorize, consoleLog, getTimestamp }) {
+async function terminalRoleTake(subCmd, args, context) {
+	const { client, takeGuildRole, colorize, consoleLog, getTimestamp } = context;
+	
 	// Usage: role-take [GUILD_ID] [USER_ID] [ROLE_ID]
 	const [, guildId, userId, roleId] = args;
 	if (args.length !== 4 || !SNOWFLAKE_REGEX.test(guildId) || !SNOWFLAKE_REGEX.test(userId) || !SNOWFLAKE_REGEX.test(roleId)) {
@@ -680,7 +702,9 @@ async function terminalRoleTake(subCmd, args, { client, takeGuildRole, colorize,
 	}
 }
 
-async function terminalRoleAdd(subCmd, args, { client, validateRoleSelection, addGuildRole, getRolesMaxPerGuild, colorize, consoleLog, getTimestamp }) {
+async function terminalRoleAdd(subCmd, args, context) {
+	const { client, validateRoleSelection, addGuildRole, getRolesMaxPerGuild, colorize, consoleLog, getTimestamp } = context;
+	
 	// Usage: role-add [GUILD_ID] [ROLE_ID]
 	const [, guildId, roleId] = args;
 	if (args.length !== 3 || !SNOWFLAKE_REGEX.test(guildId) || !SNOWFLAKE_REGEX.test(roleId)) {
@@ -711,7 +735,9 @@ async function terminalRoleAdd(subCmd, args, { client, validateRoleSelection, ad
 	}
 }
 
-async function terminalRoleRemove(subCmd, args, { removeGuildRole, colorize, consoleLog, getTimestamp }) {
+async function terminalRoleRemove(subCmd, args, context) {
+	const { removeGuildRole, colorize, consoleLog, getTimestamp } = context;
+	
 	// Usage: role-remove [GUILD_ID] [ROLE_ID]
 	const [, guildId, roleId] = args;
 	if (args.length !== 3 || !SNOWFLAKE_REGEX.test(guildId) || !SNOWFLAKE_REGEX.test(roleId)) {
@@ -728,7 +754,9 @@ async function terminalRoleRemove(subCmd, args, { removeGuildRole, colorize, con
 	}
 }
 
-async function terminalRoleList(subCmd, args, { client, getAllGuildRoles, colorize, consoleLog, getTimestamp }) {
+async function terminalRoleList(subCmd, args, context) {
+	const { client, getAllGuildRoles, colorize, consoleLog, getTimestamp } = context;
+	
 	// Global: role-list
 	// Specific Guild: role-list [GUILD_ID]
 	const guildId = args[1];
@@ -761,7 +789,8 @@ async function terminalRoleList(subCmd, args, { client, getAllGuildRoles, colori
 	if (!hasEntries) consoleLog(`${getTimestamp()} ${colorize('cyan', 'No roles selected')}.`);
 }
 
-async function terminalLore(subCmd, args, { locales, defaultLang, loadSafeModule, colorize, consoleLog, getTimestamp }) {
+async function terminalLore(subCmd, args, context) {
+	const { locales, defaultLang, loadSafeModule, colorize, consoleLog, getTimestamp } = context;
 	const allLoreFiles = getLoreFiles();
 
 	if (!fs.existsSync(loresDir)) {
@@ -898,7 +927,8 @@ async function terminalLore(subCmd, args, { locales, defaultLang, loadSafeModule
 	consoleLog(`${getTimestamp()} ${colorize('magenta', `[File: '${targetFile}']`)} ${loreTemplate.replace(/\{loreSnippet\}/g, () => selectedSnippet)}`);
 }
 
-async function terminalLoreList(subCmd, args, { loadSafeModule, colorize, consoleLog, getTimestamp }) {
+async function terminalLoreList(subCmd, args, context) {
+	const { loadSafeModule, colorize, consoleLog, getTimestamp } = context;
 	const allLoreFiles = getLoreFiles();
 
 	if (!fs.existsSync(loresDir)) {
@@ -963,7 +993,9 @@ async function terminalLoreList(subCmd, args, { loadSafeModule, colorize, consol
 	}
 }
 
-async function terminalLoreCreate(subCmd, args, { removeDuplicateLoreInFiles, readLoreFileStrict, writeLoreFile, exceedsLoreLimit, getLoreFilePath, getLoreMaxBytes, colorize, consoleLog, getTimestamp }) {
+async function terminalLoreCreate(subCmd, args, context) {
+	const { removeDuplicateLoreInFiles, readLoreFileStrict, writeLoreFile, exceedsLoreLimit, getLoreFilePath, getLoreMaxBytes, colorize, consoleLog, getTimestamp } = context;
+	
 	// Usage: lore-create [GUILD_ID] [LANGUAGE] [LORE_SNIPPET]
 	const guildIdArg = args[1];
 	const langArg = args[2];
@@ -1001,7 +1033,8 @@ async function terminalLoreCreate(subCmd, args, { removeDuplicateLoreInFiles, re
 	}
 }
 
-async function terminalLoreRemove(subCmd, args, { removeDuplicateLoreInFiles, readLoreFileStrict, writeLoreFile, getLoreFilePath, colorize, consoleLog, getTimestamp }) {
+async function terminalLoreRemove(subCmd, args, context) {
+	const { removeDuplicateLoreInFiles, readLoreFileStrict, writeLoreFile, getLoreFilePath, colorize, consoleLog, getTimestamp } = context;
 	// Usage: lore-remove [GUILD_ID] [LANGUAGE] [SNIPPET_NUMBER]
 	const removeGuildId = args[1];
 	const removeLang = args[2];
@@ -1042,6 +1075,7 @@ async function terminalLoreRemove(subCmd, args, { removeDuplicateLoreInFiles, re
 
 async function terminalVoiceJoin(subCmd, args, context) {
 	const { client, voiceConnections, guildPlayers, guildVolumes, saveVoiceState, joinVoice, getCurrentVolume, colorize, consoleLog, getTimestamp } = context;
+	
 	// Usage: voice-join [CHANNEL_ID]
 	const targetChannelId = args[1];
 	if (!targetChannelId) {
@@ -1113,6 +1147,7 @@ async function terminalVoiceLeave(subCmd, args, context) {
 
 async function terminalSoundboardPlay(subCmd, args, context) {
 	const { voiceConnections, guildPlayers, guildVolumes, saveVoiceState, getSoundFilePath, setupPlayerEvents, getCurrentVolume, colorize, consoleLog, getTimestamp } = context;
+	
 	let playGuildId = null, rawTargetSound = '';
 	if (args[1] && voiceConnections.has(args[1])) {
 		// Specific Guild: soundboard-play [GUILD_ID] [SOUND_NAME]
@@ -1173,6 +1208,7 @@ async function terminalSoundboardPlay(subCmd, args, context) {
 
 async function terminalSoundboardStop(subCmd, args, context) {
 	const { voiceConnections, guildPlayers, guildVolumes, saveVoiceState, getCurrentVolume, colorize, consoleLog, getTimestamp } = context;
+	
 	const stopGuildId = args[1];
 	if (stopGuildId) {
 		// Specific Guild: soundboard-stop [GUILD_ID]
@@ -1200,6 +1236,7 @@ async function terminalSoundboardStop(subCmd, args, context) {
 
 async function terminalSoundboardVolume(subCmd, args, context) {
 	const { voiceConnections, guildPlayers, guildVolumes, saveVoiceState, getCurrentVolume, colorize, consoleLog, getTimestamp } = context;
+	
 	if (args.length === 2) {
 		// Global: soundboard-volume [VOLUME]
 		const volumePercent = parseInt(args[1], 10);
