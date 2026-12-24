@@ -45,72 +45,72 @@ function getCommands(CONFIG, getCmdText) {
 	return [
 		// setContexts: 0 (Guild), 1 (Bot DM), 2 (Group DMs and Friend DMs).
 		// setIntegrationTypes: 0 (Guild Install), 1 (User Install).
-		
+
 		new SlashCommandBuilder().setName('help').setDescription(getCmdText('descHelp'))
 			.setContexts([0, 1, 2]).setIntegrationTypes([0, 1]),
-		
+
 		new SlashCommandBuilder().setName('info').setDescription(getCmdText('descInfo'))
 			.setContexts([0, 1, 2]).setIntegrationTypes([0, 1]),
-		
+
 		new SlashCommandBuilder().setName('role-create').setDescription(getCmdText('descRoleCreate'))
 			.setContexts([0]).setIntegrationTypes([0])
 			.addStringOption(option => option.setName('name').setDescription(getCmdText('optionRoleName')).setMaxLength(100).setRequired(true)),
-		
+
 		new SlashCommandBuilder().setName('role-add').setDescription(getCmdText('descRoleAdd'))
 			.setContexts([0]).setIntegrationTypes([0])
 			.addStringOption(option => option.setName('role').setDescription(getCmdText('optionRole')).setRequired(true).setAutocomplete(true)),
-		
+
 		new SlashCommandBuilder().setName('role-give').setDescription(getCmdText('descRoleGive'))
 			.setContexts([0]).setIntegrationTypes([0])
 			.addUserOption(option => option.setName('member').setDescription(getCmdText('optionMember')).setRequired(true))
 			.addStringOption(option => option.setName('role').setDescription(getCmdText('optionRole')).setRequired(true).setAutocomplete(true)),
-		
+
 		new SlashCommandBuilder().setName('role-take').setDescription(getCmdText('descRoleTake'))
 			.setContexts([0]).setIntegrationTypes([0])
 			.addUserOption(option => option.setName('member').setDescription(getCmdText('optionMember')).setRequired(true))
 			.addStringOption(option => option.setName('role').setDescription(getCmdText('optionRole')).setRequired(true).setAutocomplete(true)),
-		
+
 		new SlashCommandBuilder().setName('role-remove').setDescription(getCmdText('descRoleRemove'))
 			.setContexts([0]).setIntegrationTypes([0])
 			.addStringOption(option => option.setName('role').setDescription(getCmdText('optionRole')).setRequired(true).setAutocomplete(true)),
-		
+
 		new SlashCommandBuilder().setName('role-list').setDescription(getCmdText('descRoleList'))
 			.setContexts([0]).setIntegrationTypes([0]),
-		
+
 		new SlashCommandBuilder().setName('lottery-kick').setDescription(getCmdText('descLotteryKick').replace('{kickChance}', CONFIG.kickChance))
 			.setContexts([0]).setIntegrationTypes([0]),
-		
+
 		new SlashCommandBuilder().setName('lore').setDescription(getCmdText('descLore'))
 			.setContexts([0]).setIntegrationTypes([0]),
-		
+
 		new SlashCommandBuilder().setName('lore-list').setDescription(getCmdText('descLoreList'))
 			.setContexts([0]).setIntegrationTypes([0])
 			.addStringOption(option => option.setName('language_code').setDescription(getCmdText('optionLanguageCode')).setMaxLength(10).setRequired(false)),
-		
+
 		new SlashCommandBuilder().setName('lore-create').setDescription(getCmdText('descLoreCreate'))
 			.setContexts([0]).setIntegrationTypes([0])
 			.addStringOption(option => option.setName('language_code').setDescription(getCmdText('optionLanguageCode')).setMaxLength(10).setRequired(true))
 			.addStringOption(option => option.setName('snippet').setDescription(getCmdText('optionSnippet')).setMaxLength(1000).setRequired(true)),
-		
+
 		new SlashCommandBuilder().setName('lore-remove').setDescription(getCmdText('descLoreRemove'))
 			.setContexts([0]).setIntegrationTypes([0])
 			.addStringOption(option => option.setName('language_code').setDescription(getCmdText('optionLanguageCode')).setMaxLength(10).setRequired(true))
 			.addIntegerOption(option => option.setName('snippet_number').setDescription(getCmdText('optionSnippetNumber')).setMinValue(1).setRequired(true)),
-		
+
 		new SlashCommandBuilder().setName('voice-join').setDescription(getCmdText('descVoiceJoin'))
 			.setContexts([0]).setIntegrationTypes([0])
 			.addChannelOption(option => option.setName('channel').setDescription(getCmdText('optionVoiceChannel')).addChannelTypes(ChannelType.GuildVoice).setRequired(true)),
-		
+
 		new SlashCommandBuilder().setName('voice-leave').setDescription(getCmdText('descVoiceLeave'))
 			.setContexts([0]).setIntegrationTypes([0]),
-		
+
 		new SlashCommandBuilder().setName('soundboard-play').setDescription(getCmdText('descSoundboardPlay'))
 			.setContexts([0]).setIntegrationTypes([0])
 			.addStringOption(option => option.setName('sound').setDescription(getCmdText('optionSound')).setRequired(true).setAutocomplete(true)),
-		
+
 		new SlashCommandBuilder().setName('soundboard-stop').setDescription(getCmdText('descSoundboardStop'))
 			.setContexts([0]).setIntegrationTypes([0]),
-		
+
 		new SlashCommandBuilder().setName('soundboard-volume').setDescription(getCmdText('descSoundboardVolume'))
 			.setContexts([0]).setIntegrationTypes([0])
 			.addIntegerOption(option => option.setName('level').setDescription(getCmdText('optionVolumeLevel')).setMinValue(0).setMaxValue(100).setRequired(true))
@@ -118,12 +118,12 @@ function getCommands(CONFIG, getCmdText) {
 }
 
 async function handleDiscordInteraction(interaction, context) {
-	const { 
+	const {
 		isBotReady, getLocText,
 		colorize, roleColorEmoji,
 		consoleLog, makeLogMessage, getTimestamp, safeReply
 	} = context;
-	
+
 	if (!context.discordCommandsEnabled) {
 		// Only slash commands get a reply, autocomplete stays silent.
 		if (interaction.isChatInputCommand()) {
@@ -145,7 +145,7 @@ async function handleDiscordInteraction(interaction, context) {
 		}
 		return;
 	}
-	
+
 	if (interaction.isAutocomplete()) {
 		if (['role-add', 'role-give', 'role-take', 'role-remove'].includes(interaction.commandName)) {
 			try {
@@ -186,7 +186,7 @@ async function handleDiscordInteraction(interaction, context) {
 				}
 			}
 		}
-		
+
 		if (interaction.commandName === 'soundboard-play') {
 			try {
 				if (!interaction.guildId) {
@@ -201,17 +201,17 @@ async function handleDiscordInteraction(interaction, context) {
 					}
 					return;
 				}
-				
+
 				fs.mkdirSync(soundsDir, { recursive: true });
 				const files = fs.readdirSync(soundsDir);
 				const choices = files
 					.filter(file => file.endsWith(SOUND_EXT))
 					.map(file => file.slice(0, -SOUND_EXT.length))
 					.filter(name => name.length <= 100);
-				
+
 				const focusedValue = interaction.options.getFocused();
 				const filtered = choices.filter(choice => choice.toLowerCase().includes(focusedValue.toLowerCase()));
-				
+
 				if (!interaction.responded) {
 					await interaction.respond(
 						filtered.slice(0, 25).map(choice => ({ name: choice, value: choice }))
@@ -225,102 +225,102 @@ async function handleDiscordInteraction(interaction, context) {
 		}
 		return;
 	}
-	
+
 	if (!interaction.isChatInputCommand()) return;
 	makeLogMessage(interaction);
-	
+
 	try {
 		switch (interaction.commandName) {
 			case 'help': {
 				await commandHelp(interaction, context);
 				break;
 			}
-			
+
 			case 'info': {
 				await commandInfo(interaction, context);
 				break;
 			}
-			
+
 			case 'lottery-kick': {
 				await commandLotteryKick(interaction, context);
 				break;
 			}
-			
+
 			case 'role-create': {
 				await commandRoleCreate(interaction, context);
 				break;
 			}
-			
+
 			case 'role-give': {
 				await commandRoleGive(interaction, context);
 				break;
 			}
-			
+
 			case 'role-take': {
 				await commandRoleTake(interaction, context);
 				break;
 			}
-			
+
 			case 'role-add': {
 				await commandRoleAdd(interaction, context);
 				break;
 			}
-			
+
 			case 'role-remove': {
 				await commandRoleRemove(interaction, context);
 				break;
 			}
-			
+
 			case 'role-list': {
 				await commandRoleList(interaction, context);
 				break;
 			}
-			
+
 			case 'lore': {
 				await commandLore(interaction, context);
 				break;
 			}
-			
+
 			case 'lore-list': {
 				await commandLoreList(interaction, context);
 				break;
 			}
-			
+
 			case 'lore-create': {
 				await commandLoreCreate(interaction, context);
 				break;
 			}
-			
+
 			case 'lore-remove': {
 				await commandLoreRemove(interaction, context);
 				break;
 			}
-			
+
 			case 'voice-join': {
 				await commandVoiceJoin(interaction, context);
 				break;
 			}
-			
+
 			case 'voice-leave': {
 				await commandVoiceLeave(interaction, context);
 				break;
 			}
-			
+
 			case 'soundboard-play': {
 				await commandSoundboardPlay(interaction, context);
 				break;
 			}
-			
+
 			case 'soundboard-stop': {
 				await commandSoundboardStop(interaction, context);
 				break;
 			}
-			
+
 			case 'soundboard-volume': {
 				await commandSoundboardVolume(interaction, context);
 				break;
 			}
-			
+
 		}
 	} catch (err) {
 		if (isIgnorableInteractionError(err)) return;
@@ -331,7 +331,7 @@ async function handleDiscordInteraction(interaction, context) {
 // Discord commands.
 async function commandHelp(interaction, context) {
 	const { CONFIG, getLocText, safeReply, handleCommandError, colorize, consoleLog, getTimestamp } = context;
-	
+
 	try {
 		const HELP_TEXT = getLocText(interaction, 'helpText', { kickChance: CONFIG.kickChance });
 		await safeReply(interaction, HELP_TEXT);
@@ -342,7 +342,7 @@ async function commandHelp(interaction, context) {
 
 async function commandInfo(interaction, context) {
 	const { getLocText, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, packageJson } = context;
-	
+
 	try {
 		const INFO_TEXT = getLocText(interaction, 'infoText');
 		await safeReply(interaction, { content: `Narrator | v${packageJson.version}\n\n${INFO_TEXT}`, flags: [MessageFlags.Ephemeral] });
@@ -353,17 +353,17 @@ async function commandInfo(interaction, context) {
 
 async function commandLotteryKick(interaction, context) {
 	const { CONFIG, getLocText, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isWhitelist, isGuildNot, saveKickRestore, removeKickRestore } = context;
-	
+
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isWhitelist(interaction)) return;
-		
+
 		const kickKey = `${interaction.guildId}:${interaction.user.id}`;
 		if (pendingKicks.has(kickKey)) {
 			await safeReply(interaction, { content: getLocText(interaction, 'replyLotteryKickPending'), flags: [MessageFlags.Ephemeral] });
 			return;
 		}
-		
+
 		const roll = Math.floor(Math.random() * 100) + 1;
 		if (roll <= CONFIG.kickChance) {
 			if (!interaction.member?.kickable) {
@@ -373,10 +373,10 @@ async function commandLotteryKick(interaction, context) {
 				});
 				return;
 			}
-			
+
 			pendingKicks.add(kickKey);
 			setTimeout(() => pendingKicks.delete(kickKey), 60_000);
-			
+
 			const kickMsg = getLocText(interaction, 'replyLotteryKickYes', { userId: interaction.user.id });
 			await safeReply(interaction, kickMsg);
 			await new Promise(resolve => setTimeout(resolve, 30000));
@@ -426,7 +426,7 @@ async function commandLotteryKick(interaction, context) {
 
 async function commandRoleCreate(interaction, context) {
 	const { CONFIG, locales, getLocText, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isGuildNot, isRoleManagerNot, createSelectedRole } = context;
-	
+
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isRoleManagerNot(interaction, CONFIG, locales)) return;
@@ -532,7 +532,7 @@ async function commandRoleTake(interaction, context) {
 
 async function commandRoleAdd(interaction, context) {
 	const { CONFIG, locales, getLocText, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isGuildNot, isRoleManagerNot, validateRoleSelection, addGuildRole } = context;
-	
+
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isRoleManagerNot(interaction, CONFIG, locales)) return;
@@ -540,10 +540,10 @@ async function commandRoleAdd(interaction, context) {
 		const guild = interaction.guild;
 		const optionRoleId = interaction.options.getString('role', true);
 		const role = guild?.roles.cache.get(optionRoleId);
-		
+
 		const actor = CONFIG.whitelist.includes(interaction.user.id) ? null : interaction.member;
 		const problem = guild ? validateRoleSelection(guild, role, actor) : 'notFound';
-		
+
 		if (problem) {
 			await safeReply(interaction, {
 				content: getLocText(interaction, ROLE_ERROR_KEYS[problem], { role: `<@&${optionRoleId}>` }),
@@ -583,7 +583,7 @@ async function commandRoleAdd(interaction, context) {
 
 async function commandRoleRemove(interaction, context) {
 	const { CONFIG, locales, getLocText, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isGuildNot, isRoleManagerNot, removeGuildRole } = context;
-	
+
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isRoleManagerNot(interaction, CONFIG, locales)) return;
@@ -612,7 +612,7 @@ async function commandRoleRemove(interaction, context) {
 
 async function commandRoleList(interaction, context) {
 	const { CONFIG, locales, getLocText, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isGuildNot, isRoleManagerNot, getGuildRoles } = context;
-	
+
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isRoleManagerNot(interaction, CONFIG, locales)) return;
@@ -648,19 +648,19 @@ async function commandLore(interaction, context) {
 	const { getLocalizedLoreSnippets, getLocText, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isGuildNot } = context;
 	try {
 		if (await isGuildNot(interaction)) return;
-		
+
 		const loreSnippets = getLocalizedLoreSnippets(interaction);
-		
+
 		// Check if snippets are unavailable.
 		const unavailableKey = getLocText(interaction, 'replyLoreSnippetsUnavailable');
 		if (loreSnippets.length === 1 && loreSnippets[0] === unavailableKey) {
 			await safeReply(interaction, { content: unavailableKey, flags: [MessageFlags.Ephemeral] });
 			return;
 		}
-		
+
 		const randomIndex = Math.floor(Math.random() * loreSnippets.length);
 		const safeSnippet = String(loreSnippets[randomIndex]);
-		
+
 		const replyText = getLocText(interaction, 'replyLore', { loreSnippet: safeSnippet });
 		await safeReply(interaction, replyText);
 	} catch (err) {
@@ -670,31 +670,31 @@ async function commandLore(interaction, context) {
 
 async function commandLoreList(interaction, context) {
 	const { getLocText, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, loadSafeModule, isGuildNot, isAdminManageServer } = context;
-	
+
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isAdminManageServer(interaction)) return;
-		
+
 		const guildId = interaction.guildId;
 		const langArg = interaction.options.getString('language_code');
-		
+
 		if (!fs.existsSync(loresDir)) {
 			await safeReply(interaction, { content: getLocText(interaction, 'replyLoreSnippetsUnavailable'), flags: [MessageFlags.Ephemeral] });
 			return;
 		}
-		
+
 		const files = fs.readdirSync(loresDir).filter(file => file.endsWith('.js'));
 		let matchingFiles = files.filter(file => file.startsWith(`${guildId}_`));
-		
+
 		if (langArg) {
 			matchingFiles = matchingFiles.filter(file => file === `${guildId}_${langArg}.js`);
 		}
-		
+
 		if (matchingFiles.length === 0) {
 			await safeReply(interaction, { content: getLocText(interaction, 'replyLoreSnippetsUnavailable'), flags: [MessageFlags.Ephemeral] });
 			return;
 		}
-		
+
 		let outputLines = [];
 		for (const file of matchingFiles) {
 			const lang = file.replace(`${guildId}_`, '').replace(LORE_EXT, '');
@@ -704,9 +704,9 @@ async function commandLoreList(interaction, context) {
 				snippets.forEach((s, idx) => outputLines.push(`> ${idx + 1}. ${String(s).replace(/\n/g, '\n> ')}`));
 			}
 		}
-		
+
 		const responseText = outputLines.length > 0 ? outputLines.join('\n') : getLocText(interaction, 'replyLoreSnippetsUnavailable');
-		
+
 		const chunks = [];
 		let currentChunk = '';
 		for (const line of responseText.split('\n')) {
@@ -719,7 +719,7 @@ async function commandLoreList(interaction, context) {
 			}
 		}
 		if (currentChunk) chunks.push(currentChunk);
-		
+
 		if (chunks.length > 5) {
 			const file = new AttachmentBuilder(Buffer.from(responseText.replace(/^> /gm, ''), 'utf8'), { name: 'lore-list.txt' });
 			await safeReply(interaction, { files: [file], flags: [MessageFlags.Ephemeral] });
@@ -735,7 +735,7 @@ async function commandLoreList(interaction, context) {
 
 async function commandLoreCreate(interaction, context) {
 	const { getLocText, removeDuplicateLoreInFiles, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, getLoreFilePath, getLoreMaxBytes, readLoreFileStrict, writeLoreFile, exceedsLoreLimit, isGuildNot, isAdminManageServer } = context;
-	
+
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isAdminManageServer(interaction)) return;
@@ -774,7 +774,7 @@ async function commandLoreCreate(interaction, context) {
 
 async function commandLoreRemove(interaction, context) {
 	const { getLocText, removeDuplicateLoreInFiles, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, getLoreFilePath, readLoreFileStrict, writeLoreFile, isGuildNot, isAdminManageServer } = context;
-	
+
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isAdminManageServer(interaction)) return;
@@ -812,7 +812,7 @@ async function commandLoreRemove(interaction, context) {
 
 async function commandVoiceJoin(interaction, context) {
 	const { getLocText, saveVoiceState, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, joinVoice, isWhitelistNot, isSelectedRoleNot, isGuildNot, voiceConnections, guildPlayers, guildVolumes, currentVolume } = context;
-	
+
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isSelectedRoleNot(interaction)) return;
@@ -822,7 +822,7 @@ async function commandVoiceJoin(interaction, context) {
 			await safeReply(interaction, { content: getLocText(interaction, 'replyVoiceNotFound', { channelId: optionVoiceChannel?.id ?? 'unknown' }), flags: [MessageFlags.Ephemeral] });
 			return;
 		}
-		
+
 		try {
 			await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 		} catch (err) {
@@ -848,21 +848,21 @@ async function commandVoiceJoin(interaction, context) {
 
 async function commandVoiceLeave(interaction, context) {
 	const { getLocText, saveVoiceState, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isWhitelistNot, isSelectedRoleNot, isGuildNot, isVoiceNot, cancelRejoin, voiceConnections, guildPlayers, guildVolumes, currentVolume } = context;
-	
+
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isSelectedRoleNot(interaction)) return;
 		cancelRejoin(interaction.guildId);
 		if (await isVoiceNot(interaction, voiceConnections)) return;
-		
+
 		const connection = voiceConnections.get(interaction.guildId);
 		const activePlayer = guildPlayers.get(interaction.guildId);
 		voiceConnections.delete(interaction.guildId);
 		guildPlayers.delete(interaction.guildId);
-		try { activePlayer?.player.stop(true); } catch (err) {}
-		try { connection?.destroy(); } catch (err) {}
+		try { activePlayer?.player.stop(true); } catch (err) { }
+		try { connection?.destroy(); } catch (err) { }
 		saveVoiceState(voiceConnections, guildPlayers, guildVolumes, currentVolume);
-		
+
 		consoleLog(`${getTimestamp()} ${colorize('green', `Successfully left voice channel for guild ID '${interaction.guildId}' by @${interaction.user.tag} (${interaction.user.id}).`)}`);
 		await safeReply(interaction, { content: getLocText(interaction, 'replyVoiceLeaveSuccess'), flags: [MessageFlags.Ephemeral] });
 	} catch (err) {
@@ -872,7 +872,7 @@ async function commandVoiceLeave(interaction, context) {
 
 async function commandSoundboardPlay(interaction, context) {
 	const { getLocText, saveVoiceState, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, getSoundFilePath, setupPlayerEvents, isWhitelistNot, isSelectedRoleNot, isGuildNot, isVoiceNot, voiceConnections, guildVolumes, guildPlayers, currentVolume, getCurrentVolume } = context;
-	
+
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isVoiceNot(interaction, voiceConnections)) return;
@@ -890,10 +890,10 @@ async function commandSoundboardPlay(interaction, context) {
 			await safeReply(interaction, { content: getLocText(interaction, 'replyNotInVoice'), flags: [MessageFlags.Ephemeral] });
 			return;
 		}
-		
+
 		const previousEntry = guildPlayers.get(interaction.guildId);
 		guildPlayers.delete(interaction.guildId);
-		try { previousEntry?.player.stop(true); } catch (err) {}
+		try { previousEntry?.player.stop(true); } catch (err) { }
 
 		const player = createAudioPlayer();
 		const resource = createAudioResource(soundPath, { inlineVolume: true });
@@ -908,7 +908,7 @@ async function commandSoundboardPlay(interaction, context) {
 		});
 		setupPlayerEvents(interaction.guildId, player, voiceConnections, guildPlayers, guildVolumes, getCurrentVolume);
 		saveVoiceState(voiceConnections, guildPlayers, guildVolumes, currentVolume);
-		
+
 		const startPlayback = () => {
 			connection.subscribe(player);
 			player.play(resource);
@@ -928,19 +928,19 @@ async function commandSoundboardPlay(interaction, context) {
 
 async function commandSoundboardStop(interaction, context) {
 	const { getLocText, saveVoiceState, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, isWhitelistNot, isSelectedRoleNot, isGuildNot, isVoiceNot, voiceConnections, guildPlayers, guildVolumes, currentVolume } = context;
-	
+
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isVoiceNot(interaction, voiceConnections)) return;
 		if (await isSelectedRoleNot(interaction)) return;
-		
+
 		const activeEntry = guildPlayers.get(interaction.guildId);
 		if (activeEntry?.player) {
 			activeEntry.player.stop();
 			guildPlayers.delete(interaction.guildId);
 		}
 		saveVoiceState(voiceConnections, guildPlayers, guildVolumes, currentVolume);
-		
+
 		consoleLog(`${getTimestamp()} ${colorize('green', `Stopped playback for guild ID '${interaction.guildId}'.`)}`);
 		await safeReply(interaction, { content: getLocText(interaction, 'replySoundboardStopSuccess'), flags: [MessageFlags.Ephemeral] });
 	} catch (err) {
@@ -953,16 +953,16 @@ async function commandSoundboardVolume(interaction, context) {
 	try {
 		if (await isGuildNot(interaction)) return;
 		if (await isSelectedRoleNot(interaction)) return;
-		
+
 		const volumePercent = interaction.options.getInteger('level');
 		const volume = volumePercent / 100;
 		guildVolumes.set(interaction.guildId, volume);
 		const activeEntry = guildPlayers.get(interaction.guildId);
 		if (activeEntry?.resource?.volume) {
-			try { activeEntry.resource.volume.setVolume(volume); } catch (err) {}
+			try { activeEntry.resource.volume.setVolume(volume); } catch (err) { }
 		}
 		saveVoiceState(voiceConnections, guildPlayers, guildVolumes, currentVolume);
-		
+
 		consoleLog(`${getTimestamp()} ${colorize('green', `Volume set to ${volumePercent}% for guild ID '${interaction.guildId}'.`)}`);
 		await safeReply(interaction, { content: getLocText(interaction, 'replySoundboardVolumeSuccess', { volume: volumePercent }), flags: [MessageFlags.Ephemeral] });
 	} catch (err) {
