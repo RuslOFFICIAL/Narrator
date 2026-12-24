@@ -151,7 +151,7 @@ const CONFIG = {
 	logMaxFileBytes: parseEnv('LOG_MAX_SIZE_BYTES', 2 ** 25, parseIntRange(1024, 2 ** 30)),
 	logRetentionDays: parseEnv('LOG_RETENTION_DAYS', 30, parseIntRange(1, 3650)),
 	loreMaxFileBytes: parseEnv('LORE_MAX_SIZE_BYTES', 2 ** 20, parseIntRange(1024, 2 ** 28)),
-	
+
 	rolesMaxPerGuild: parseEnv('ROLES_MAX_PER_GUILD', 250, parseIntRange(1, 1000)),
 	rolesMaxFileBytes: parseEnv('ROLES_MAX_FILE_BYTES', 2 ** 20, parseIntRange(1024, 2 ** 28))
 };
@@ -184,7 +184,7 @@ client.once('clientReady', async () => {
 	consoleLog(`\nNarrator | v${packageJson.version}`);
 	consoleLog("Press 'Ctrl+C' to shut down bot.");
 	consoleLog('Print "help" for commands.\n');
-	
+
 	consoleLog(`${getTimestamp()} ${colorize('green', `Logged in as ${client.user.tag}!`)}`);
 
 	// Status.
@@ -219,7 +219,7 @@ client.once('clientReady', async () => {
 	} catch (err) {
 		consoleLog(`${getTimestamp()} ${colorize('red', 'Failed to register commands')}: `, err);
 	}
-	
+
 	consoleLog();
 
 	try {
