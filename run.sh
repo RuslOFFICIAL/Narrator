@@ -41,7 +41,7 @@ C_HIDDEN='\033[8m'
 C_STRIKETHROUGH='\033[9m'
 
 # Selective off codes (keep other active styles).
-C_NORMAL_INTENSITY='\033[22m' # Turns off 'bold' and 'dim'.
+C_NORMAL_INTENSITY='\033[22m'	# Turns off 'bold' and 'dim'.
 C_NO_ITALIC='\033[23m'
 C_NO_UNDERLINE='\033[24m'
 C_NO_INVERSE='\033[27m'
@@ -59,7 +59,7 @@ C_WHITE='\033[37m'
 
 # Bright/high-intensity 8 foreground colors (90-97).
 C_BRIGHT_BLACK='\033[90m'
-C_GRAY='\033[90m' # Alias for brightBlack.
+C_GRAY='\033[90m'	# Alias for brightBlack.
 C_BRIGHT_RED='\033[91m'
 C_BRIGHT_GREEN='\033[92m'
 C_BRIGHT_YELLOW='\033[93m'
@@ -80,7 +80,7 @@ C_BG_WHITE='\033[47m'
 
 # Bright/high-intensity 8 background colors (100-107).
 C_BG_BRIGHT_BLACK='\033[100m'
-C_BG_GRAY='\033[100m' # Also bgBrightBlack.
+C_BG_GRAY='\033[100m'	# Also bgBrightBlack.
 C_BG_BRIGHT_RED='\033[101m'
 C_BG_BRIGHT_GREEN='\033[102m'
 C_BG_BRIGHT_YELLOW='\033[103m'

@@ -128,7 +128,7 @@ async function runTerminalLine(line, context) {
 	let isFirst = true;
 	for (const subCmd of subCommands) {
 		if (!isFirst) {
-			consoleLog(); // Prints an empty line between commands.
+			consoleLog();	// Prints an empty line between commands.
 		}
 		isFirst = false;
 
@@ -412,7 +412,7 @@ function completeTerminalLine(line, { client, locales, voiceConnections, guildPl
 				return Array.from({ length: snippets.length }, (_, i) => String(i + 1));
 			}
 		),
-		'voice-join': slots(() => channels(c => c.isVoiceBased() && c.joinable)), // Only channels the bot can actually join.
+		'voice-join': slots(() => channels(c => c.isVoiceBased() && c.joinable)),	// Only channels the bot can actually join.
 		'voice-leave': slots(() => keys(voiceConnections)),
 		'soundboard-play': (a) => {
 			partial = a.slice(a.length > 1 && voiceConnections.has(a[0]) ? 1 : 0).join(' ');
@@ -425,7 +425,7 @@ function completeTerminalLine(line, { client, locales, voiceConnections, guildPl
 		),
 	};
  
-	const candidates = args.length ? completers[cmd.toLowerCase()]?.(args) ?? [] : TERMINAL_COMMANDS.map(c => `${c} `); // Trailing space ready for arguments.
+	const candidates = args.length ? completers[cmd.toLowerCase()]?.(args) ?? [] : TERMINAL_COMMANDS.map(c => `${c} `);	// Trailing space ready for arguments.
 	const needle = partial.toLowerCase();
 	return [[...new Set(candidates)].filter(c => c.toLowerCase().startsWith(needle)), partial];
 }
@@ -515,25 +515,25 @@ async function terminalDiscordCommands(subCmd, args, context) {
 
 async function terminalShutdown(subCmd, args, { shutdown, colorize, consoleLog, getTimestamp }) {
 	consoleLog(`${getTimestamp()} ${colorize('cyan', 'Stopping bot via terminal command...')}`);
-	shutdown(43); // Shutdown with waiting for changes.
+	shutdown(43);	// Shutdown with waiting for changes.
 	return true;
 }
 
 async function terminalStop(subCmd, args, { shutdown, colorize, consoleLog, getTimestamp }) {
 	consoleLog(`${getTimestamp()} ${colorize('cyan', 'Completely ending process via stop command...')}`);
-	shutdown(0); // Full bot and watcher shutdown.
+	shutdown(0);	// Full bot and watcher shutdown.
 	return true;
 }
 
 async function terminalRestart(subCmd, args, { restart, colorize, consoleLog, getTimestamp }) {
 	consoleLog(`${getTimestamp()} ${colorize('cyan', 'Restarting bot via terminal command...')}`);
-	restart(42); // Restart bot.
+	restart(42);	// Restart bot.
 	return true;
 }
 
 async function terminalReboot(subCmd, args, { shutdown, colorize, consoleLog, getTimestamp }) {
 	consoleLog(`${getTimestamp()} ${colorize('cyan', 'Rebooting bot and watcher script via terminal command...')}`);
-	shutdown(44); // Full bot and watcher restart.
+	shutdown(44);	// Full bot and watcher restart.
 	return true;
 }
 
