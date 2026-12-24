@@ -14,6 +14,7 @@ Each version's date is the date of its last commit. The project uses its own ver
 ### Changed
 - Code comments.
 - Context call in `handleCommandError`.
+- Formatting and whitespace cleanup.
 
 ## [13.4.1] - 2026-12-21
 
