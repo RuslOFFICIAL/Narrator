@@ -8,9 +8,12 @@ Each version's date is the date of its last commit. The project uses its own ver
 
 ### Added
 - `v` before version.
+- `Bot Version` in terminal `status` command.
+- More `const {  } = context;` calls.
 
 ### Changed
 - Code comments.
+- Context call in `handleCommandError`.
 
 ## [13.4.1] - 2026-12-21
 
