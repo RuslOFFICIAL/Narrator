@@ -110,6 +110,16 @@ say_info()	{ echo -e "${C_CYAN}$*${C_RESET}"; }
 say_ok()	{ echo -e "${C_GREEN}$*${C_RESET}"; }
 say_warn()	{ echo -e "${C_YELLOW}$*${C_RESET}"; }
 say_err()	{ echo -e "${C_RED}$*${C_RESET}"; }
+say_muted()	{ echo -e "${C_GRAY}$*${C_RESET}"; }
+
+# Prints a separator across the whole terminal width.
+say_line() {
+	local width line
+	read -r _ width < <(stty size 2>/dev/null)
+	[ "${width:-0}" -gt 0 ] 2>/dev/null || width=80
+	printf -v line '%*s' "${width}" ''
+	say_muted "${line// /-}\n"
+}
 
 # Functions.
 add_watch() {
@@ -212,6 +222,7 @@ wait_for_changes() {
 		if [ -n "${CHANGED_FILE}" ]; then
 			stty sane 2>/dev/null
 			say_warn "\nChanges detected in '${CHANGED_FILE}'. Restarting completely...\n"
+			say_line
 			trap - EXIT
 			exec bash "${SCRIPT_PATH}"
 		fi
@@ -275,6 +286,7 @@ main() {
 	CHANGED_FILE=$(get_changed)
 	if [ -n "${CHANGED_FILE}" ]; then
 		say_warn "\nChanges detected in '${CHANGED_FILE}'. Restarting completely...\n"
+		say_line
 		trap - EXIT
 		exec bash "${SCRIPT_PATH}"
 	fi
@@ -292,7 +304,8 @@ main() {
 			if [ -n "${CHANGED_FILE}" ]; then
 				stop_bot "Updated File"
 				stty sane 2>/dev/null
-				say_warn "\nChanges detected in '${CHANGED_FILE}'. Restarting completely..."
+				say_warn "\nChanges detected in '${CHANGED_FILE}'. Restarting completely...\n"
+				say_line
 				trap - EXIT
 				exec bash "${SCRIPT_PATH}"
 			fi
@@ -317,24 +330,29 @@ main() {
 		case "${STATUS}" in
 			0)
 				say_ok "\nBot exited (Status 0). Exiting watcher...\n"
+				say_line
 				return 0
 				;;
 			42)
 				say_ok "\nRestarting bot (Status 42)...\n"
+				say_line
 				sleep 1
 				;;
 			43)
 				say_ok "\nBot shut down (Status 43). Waiting for changes...\n"
 				wait_for_changes
+				say_line
 				;;
 			44)
 				say_ok "\nRestarting watcher (Status 44)...\n"
+				say_line
 				trap - EXIT
 				exec bash "${SCRIPT_PATH}"
 				;;
 			*)
 				say_err "\nBot crashed (Status ${STATUS}). Waiting for changes...\n"
 				wait_for_changes
+				say_line
 				;;
 		esac
 	done

@@ -10,11 +10,16 @@ Each version's date is the date of its last commit. The project uses its own ver
 - `v` before version.
 - `Bot Version` in terminal `status` command.
 - More `const {  } = context;` calls.
+- Added timestamp before `Start` and `End` - `of the session` in `run.sh`.
+- Added in `run.sh` functions `say_muted` with gray color and `say_line` which creates a line with widths of the terminal.
 
 ### Changed
 - Code comments.
 - Context call in `handleCommandError`.
 - Formatting and whitespace cleanup.
+
+### Fixed
+- Terminal commands now reject extra arguments and non-numeric snippet numbers or volume levels.
 
 ## [13.4.1] - 2026-12-21
 

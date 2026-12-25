@@ -150,6 +150,13 @@ async function runTerminalLine(line, context) {
 			consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', `'${command}' does not take any arguments.`)}`);
 			break;
 		}
+		
+		// Set maximum of arg.
+		const maxArgs = { 'lore': 2, 'lore-list': 2, 'lore-remove': 3, 'voice-join': 1, 'voice-leave': 1, 'soundboard-stop': 1, 'soundboard-volume': 2 };
+		if (args.length - 1 > maxArgs[command]) {
+			consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', `Too many arguments for '${command}'.`)}`);
+			break;
+		}
 
 		// Terminal commands.
 		switch (command) {
@@ -821,6 +828,11 @@ async function terminalLore(subCmd, args, context) {
 			}
 		} else {
 			// Specific Language: lore [LANGUAGE]
+			if (args[2]) {
+				consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', 'Usage')} -> lore [GUILD_ID] [LANGUAGE] or lore [LANGUAGE]`);
+				return;
+			}
+
 			requestedLang = args[1];
 		}
 		// Random: lore
@@ -953,6 +965,11 @@ async function terminalLoreList(subCmd, args, context) {
 		const isGuild = allLoreFiles.some(f => f.startsWith(targetGuildId + '_'));
 		if (!isGuild) {
 			// Specific language: lore-list [LANGUAGE]
+			if (targetLang) {
+				consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', 'Usage')} -> lore-list [GUILD_ID] [LANGUAGE] or lore-list [LANGUAGE]`);
+				return;
+			}
+
 			targetLang = targetGuildId;
 			targetGuildId = null;
 			selectedFiles = allLoreFiles.filter(f => f.endsWith(`_${targetLang}.js`));
@@ -1038,7 +1055,7 @@ async function terminalLoreRemove(subCmd, args, context) {
 	// Usage: lore-remove [GUILD_ID] [LANGUAGE] [SNIPPET_NUMBER]
 	const removeGuildId = args[1];
 	const removeLang = args[2];
-	const removeIndex = parseInt(args[3], 10);
+	const removeIndex = /^\d+$/.test(args[3]) ? Number(args[3]) : NaN;
 
 	if (!removeGuildId || !removeLang || isNaN(removeIndex)) {
 		consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', 'Usage')} -> lore-remove [GUILD_ID] [LANGUAGE] [SNIPPET_NUMBER]`);
@@ -1239,7 +1256,7 @@ async function terminalSoundboardVolume(subCmd, args, context) {
 
 	if (args.length === 2) {
 		// Global: soundboard-volume [VOLUME]
-		const volumePercent = parseInt(args[1], 10);
+		const volumePercent = /^\d+$/.test(args[1]) ? Number(args[1]) : NaN;
 		if (isNaN(volumePercent) || volumePercent < 0 || volumePercent > 100) {
 			consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', 'Invalid volume level (0-100).')}`);
 			return;
@@ -1263,7 +1280,7 @@ async function terminalSoundboardVolume(subCmd, args, context) {
 			return;
 		}
 
-		const volumePercent = parseInt(args[2], 10);
+		const volumePercent = /^\d+$/.test(args[2]) ? Number(args[2]) : NaN;
 		if (isNaN(volumePercent) || volumePercent < 0 || volumePercent > 100) {
 			consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', 'Invalid volume level (0-100).')}`);
 			return;
