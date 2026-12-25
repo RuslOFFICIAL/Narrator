@@ -199,18 +199,20 @@ Lore snippets are stored per server and per language in the [lores/](lores/) fol
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+See the [contributing guide](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+See the [list of contributors](CONTRIBUTORS.md) to this project.
 
 **Versioning:** change the version only in `package.json`. Do not change it in `package-lock.json`.
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+See the [changelog](CHANGELOG.md) for what changed in each version.
 
 ## Security
 
-To report a vulnerability, see [SECURITY.md](SECURITY.md).
+To report a vulnerability, see the [security policy](SECURITY.md).
 
 ## License
 
-See [LICENSE.md](LICENSE.md).
+See the [license](LICENSE.md). By contributing, you agree that your contributions will be licensed under the project's [license](LICENSE.md).

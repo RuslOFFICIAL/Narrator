@@ -17,6 +17,7 @@ Each version's date is the date of its last commit. The project uses its own ver
 - Code comments.
 - Context call in `handleCommandError`.
 - Formatting and whitespace cleanup.
+- `[]` names in `.md` files.
 
 ### Fixed
 - Terminal commands now reject extra arguments and non-numeric snippet numbers or volume levels.
