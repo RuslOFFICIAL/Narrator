@@ -1,3 +1,5 @@
+process.umask(0o077); // New files are private to the bot's user (Linux/macOS).
+
 // Import functions.
 const {
 	loadSafeModule, getCmdText: _getCmdText, getLocText: _getLocText, getLocalizedLoreSnippets: _getLocalizedLoreSnippets, removeDuplicateLoreInFiles, setupGlobalMessageSanitizer,
@@ -156,6 +158,7 @@ const CONFIG = {
 	rolesMaxFileBytes: parseEnv('ROLES_MAX_FILE_BYTES', 2 ** 20, parseIntRange(1024, 2 ** 28))
 };
 setConfig(CONFIG);
+delete process.env.DISCORD_TOKEN;
 
 const commands = getCommands(CONFIG, getCmdText);
 
