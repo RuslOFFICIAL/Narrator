@@ -2,9 +2,13 @@
 
 All notable changes to **Narrator** are listed here, newest first.
 
-Each version's date is the date of its last commit. The project uses its own version numbers, which are set only in `package.json`.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Each version's date is the date of its last commit. Version numbers are set only in `package.json`.
 
 ## [Unreleased]
+
+## [13.5.0] - 2026-12-26
 
 ### Added
 - `v` before version.
@@ -12,6 +16,7 @@ Each version's date is the date of its last commit. The project uses its own ver
 - More `const {  } = context;` calls.
 - Added timestamp before `Start` and `End` - `of the session` in `run.sh`.
 - Added in `run.sh` functions `say_muted` with gray color and `say_line` which creates a line with widths of the terminal.
+- Log file protection on Windows (`icacls`) and macOS (`chflags`), in addition to Linux (`chattr`).
 
 ### Changed
 - Code comments.
@@ -21,6 +26,13 @@ Each version's date is the date of its last commit. The project uses its own ver
 
 ### Fixed
 - Terminal commands now reject extra arguments and non-numeric snippet numbers or volume levels.
+
+### Security
+- Redact the bot token and interaction/webhook tokens from console output and log files.
+- Remove `DISCORD_TOKEN` from the process environment after loading, so child processes (`ffmpeg`, `ping`, `chattr`) don't inherit it.
+- Role autocomplete now requires Manage Server permission or a whitelist entry.
+- Soundboard autocomplete now requires a selected role.
+- New files are readable only by the bot's user (Linux/macOS).
 
 ## [13.4.1] - 2026-12-21
 

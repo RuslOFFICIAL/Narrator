@@ -1,7 +1,7 @@
 // Dependencies.
-const { SlashCommandBuilder, ChannelType, MessageFlags, AttachmentBuilder } = require('discord.js');
+const { SlashCommandBuilder, ChannelType, MessageFlags, AttachmentBuilder, PermissionFlagsBits } = require('discord.js');
 const { createAudioPlayer, createAudioResource, VoiceConnectionStatus } = require('@discordjs/voice');
-const { isIgnorableInteractionError } = require('../lib/helpers.js');
+const { isIgnorableInteractionError, hasSelectedRole } = require('../lib/helpers.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -146,11 +146,15 @@ async function handleDiscordInteraction(interaction, context) {
 		return;
 	}
 
+	// Autocomplete.
 	if (interaction.isAutocomplete()) {
 		if (['role-add', 'role-give', 'role-take', 'role-remove'].includes(interaction.commandName)) {
 			try {
 				const guild = interaction.guild;
-				if (!interaction.guildId || !guild) {
+				const isManager = context.CONFIG.whitelist.includes(interaction.user.id)
+					|| interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild);
+
+				if (!interaction.guildId || !guild || !isManager) {
 					if (!interaction.responded) await interaction.respond([]);
 					return;
 				}
@@ -189,7 +193,7 @@ async function handleDiscordInteraction(interaction, context) {
 
 		if (interaction.commandName === 'soundboard-play') {
 			try {
-				if (!interaction.guildId) {
+				if (!interaction.guildId || !(await hasSelectedRole(interaction))) {
 					if (!interaction.responded) {
 						await interaction.respond([]);
 					}
