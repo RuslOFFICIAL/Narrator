@@ -8,14 +8,17 @@ Each version's date is the date of its last commit. Version numbers are set only
 
 ## [Unreleased]
 
+### Added
+- Hiding link previews.
+
 ## [13.5.0] - 2026-12-26
 
 ### Added
 - `v` before version.
 - `Bot Version` in terminal `status` command.
 - More `const {  } = context;` calls.
-- Added timestamp before `Start` and `End` - `of the session` in `run.sh`.
-- Added in `run.sh` functions `say_muted` with gray color and `say_line` which creates a line with widths of the terminal.
+- Timestamp before `Start` and `End` - `of the session` in `run.sh`.
+- In `run.sh` functions `say_muted` with gray color and `say_line` which creates a line with widths of the terminal.
 - Log file protection on Windows (`icacls`) and macOS (`chflags`), in addition to Linux (`chattr`).
 
 ### Changed
