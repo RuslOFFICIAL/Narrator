@@ -2,7 +2,7 @@
 
 All notable changes to **Narrator** are listed here, newest first.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project follows [Semantic Versioning](https://semver.org/).
 
 Each version's date is the date of its last commit. Version numbers are set only in `package.json`.
 
