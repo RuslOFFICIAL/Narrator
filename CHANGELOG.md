@@ -8,6 +8,8 @@ Each version's date is the date of its last commit. Version numbers are set only
 
 ## [Unreleased]
 
+## [13.6.0] - 2026-12-27
+
 ### Added
 - Hiding link previews.
 
