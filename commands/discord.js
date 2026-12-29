@@ -152,7 +152,8 @@ async function handleDiscordInteraction(interaction, context) {
 			try {
 				const guild = interaction.guild;
 				const isManager = context.CONFIG.whitelist.includes(interaction.user.id)
-					|| interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild);
+					|| (interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)
+						&& interaction.memberPermissions.has(PermissionFlagsBits.ManageRoles));
 
 				if (!interaction.guildId || !guild || !isManager) {
 					if (!interaction.responded) await interaction.respond([]);
@@ -758,6 +759,12 @@ async function commandLoreCreate(interaction, context) {
 			fs.mkdirSync(loresDir, { recursive: true });
 		}
 
+		const guildFiles = fs.readdirSync(loresDir).filter(f => f.startsWith(`${guildIdArg}_`) && f.endsWith(LORE_EXT));
+		if (!fs.existsSync(filePath) && guildFiles.length >= 10) {
+			await safeReply(interaction, { content: getLocText(interaction, 'replyLoreTooManyLanguages'), flags: [MessageFlags.Ephemeral] });
+			return;
+		}
+
 		const snippets = readLoreFileStrict(filePath);
 		snippets.push(snippetText);
 
@@ -824,6 +831,12 @@ async function commandVoiceJoin(interaction, context) {
 		const optionVoiceChannel = interaction.options.getChannel('channel');
 		if (!optionVoiceChannel || !optionVoiceChannel.isVoiceBased()) {
 			await safeReply(interaction, { content: getLocText(interaction, 'replyVoiceNotFound', { channelId: optionVoiceChannel?.id ?? 'unknown' }), flags: [MessageFlags.Ephemeral] });
+			return;
+		}
+		
+		const userPerms = optionVoiceChannel.permissionsFor(interaction.member);
+		if (!userPerms?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect])) {
+			await safeReply(interaction, { content: getLocText(interaction, 'replyVoiceNoAccess'), flags: [MessageFlags.Ephemeral] });
 			return;
 		}
 

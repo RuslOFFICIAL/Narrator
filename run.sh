@@ -277,6 +277,7 @@ main() {
 	say_info "\nInstalling dependencies..."
 	npm install
 
+	# It's supposed to fix vulnerabilities too if possible.
 	say_info "\nRunning vulnerability audit and fix..."
 	npm audit fix --omit=dev || true
 

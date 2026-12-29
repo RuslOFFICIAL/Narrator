@@ -31,11 +31,12 @@ module.exports = {
 	replyCommandError: `Не вдалося виконати команду [{commandName}]. Спробуйте пізніше.`,
 	replyGuild: `Цю команду можна використовувати лише на серверах!`,
 	replyVoiceNotFound: `Не вдалося знайти голосового каналу з ID "{channelId}". Впевніться, що бот є на тому сервері.`,
+	replyVoiceNoAccess: `У Вас немає доступу до цього голосового каналу.`,
 	replyNotInVoice: `Бот зараз не в голосовому каналі. Спробуйте спершу запустити команду "/voice-join".`,
 	replyLoreInvalidLanguage: `Недійсний код мови. Використовуйте код на кшталт "en" або "uk".`,
 	replyLoreSnippetsUnavailable: `Уривки з лору наразі недоступні.`,
 	replyNoPermissionAdminManageServer: `У Вас немає прав для використання цієї команди (Потрібні права "Керування сервером" або "Адміністратор").`,
-	replyNoPermissionRoleManage: `Ви маєте бути у білому списку або мати право "Керувати сервером" чи "Адміністратор".`,
+	replyNoPermissionRoleManage: `Ви маєте бути у білому списку або мати право "Керувати сервером" і "Керувати ролями", чи "Адміністратор".`,
 	replyNoSelectedRole: `Для використання цієї команди Вам потрібна одна з вибраних ролей сервера.`,
 
 	// Related texts.
@@ -86,6 +87,7 @@ module.exports = {
 	replyLotteryKickPending: `Ваше вигнання вже очікується.`,
 
 	replyLore: `Лор? Ну добре...\n\n{loreSnippet}`,
+	replyLoreTooManyLanguages: `Цей сервер досяг ліміту в 10 мов лору.`,
 
 	replyLoreListLanguage: '**Мова: `{lang}`**',
 

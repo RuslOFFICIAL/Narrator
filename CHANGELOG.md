@@ -8,6 +8,16 @@ Each version's date is the date of its last commit. Version numbers are set only
 
 ## [Unreleased]
 
+## [13.7.0] - 2026-12-29
+
+### Security
+- Roles with moderation or management permissions can no longer be selected, given or taken.
+- Role commands now require both Manage Server and Manage Roles (or Administrator, or whitelist).
+- `/voice-join` now requires the user to have View Channel and Connect on the target channel.
+- Roles are no longer restored after `lottery-kick` when the invite can't be verified.
+- The Docker container now runs as the non-root `node` user.
+- Limited each server to 10 lore language files.
+
 ## [13.6.0] - 2026-12-27
 
 ### Added

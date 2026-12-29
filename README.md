@@ -32,7 +32,7 @@ Available in **English** and **Ukrainian**.
 
 ### Selected roles
 
-These commands need **Manage Server**, **Administrator**, or a spot on the bot's whitelist (see [Configuration](#configuration)).
+These commands need **Manage Server** and **Manage Roles**, or **Administrator**, or a spot on the bot's whitelist (see [Configuration](#configuration)).
 
 | Command | What it does |
 | --- | --- |
@@ -43,7 +43,7 @@ These commands need **Manage Server**, **Administrator**, or a spot on the bot's
 | `/role-give [MEMBER] [ROLE]` | Gives a selected role to a member. |
 | `/role-take [MEMBER] [ROLE]` | Takes a selected role from a member. |
 
-The bot refuses roles that are `@everyone`, bot or integration roles, roles with Administrator, Manage Server, or Manage Roles permissions, and roles above the bot's or the user's highest role.
+The bot refuses roles that are `@everyone`, bot or integration roles, roles with administration or moderation permissions (such as Administrator, Manage Server, Manage Roles, Manage Channels, Manage Webhooks, Kick Members or Ban Members), and roles above the bot's or the user's highest role.
 
 ### Voice and soundboard
 

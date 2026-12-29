@@ -31,11 +31,12 @@ They are not created by the creator of the "Narrator" bot.`,
 	replyCommandError: `Failed to execute the command [{commandName}]. Try again later.`,
 	replyGuild: `This command can only be used on servers!`,
 	replyVoiceNotFound: `Failed to find a voice channel with ID "{channelId}". Make sure the bot is on that server.`,
+	replyVoiceNoAccess: `You don't have access to that voice channel.`,
 	replyNotInVoice: `The bot is not currently in a voice channel. Try running the "/voice-join" command first.`,
 	replyLoreInvalidLanguage: `Invalid language code. Use a code like "en" or "uk".`,
 	replyLoreSnippetsUnavailable: `Lore snippets are currently unavailable.`,
 	replyNoPermissionAdminManageServer: `You don't have permission to use this command (Requires "Manage Server" or "Administrator" permission).`,
-	replyNoPermissionRoleManage: `You must be whitelisted or have the Manage Server or Administrator permission.`,
+	replyNoPermissionRoleManage: `You must be whitelisted or have the Manage Server and Manage Roles, or Administrator permission.`,
 	replyNoSelectedRole: `You need one of the server's selected roles to use this command.`,
 
 	// Related texts.
@@ -86,6 +87,7 @@ They are not created by the creator of the "Narrator" bot.`,
 	replyLotteryKickPending: `Your kick is already pending.`,
 
 	replyLore: `Lore? Well, alright...\n\n{loreSnippet}`,
+	replyLoreTooManyLanguages: `This server has reached the limit of 10 lore languages.`,
 
 	replyLoreListLanguage: '**Language: `{lang}`**',
 
