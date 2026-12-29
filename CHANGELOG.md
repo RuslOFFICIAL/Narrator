@@ -16,7 +16,7 @@ Each version's date is the date of its last commit. Version numbers are set only
 - `/voice-join` now requires the user to have View Channel and Connect on the target channel.
 - Roles are no longer restored after `lottery-kick` when the invite can't be verified.
 - The Docker container now runs as the non-root `node` user.
-- Limited each server to 10 lore language files.
+- Limited each server to default 10 lore language files.
 
 ## [13.6.0] - 2026-12-27
 

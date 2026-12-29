@@ -87,7 +87,7 @@ They are not created by the creator of the "Narrator" bot.`,
 	replyLotteryKickPending: `Your kick is already pending.`,
 
 	replyLore: `Lore? Well, alright...\n\n{loreSnippet}`,
-	replyLoreTooManyLanguages: `This server has reached the limit of 10 lore languages.`,
+	replyLoreTooManyLanguages: `This server has reached the limit of {limit} lore languages.`,
 
 	replyLoreListLanguage: '**Language: `{lang}`**',
 

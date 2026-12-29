@@ -87,7 +87,7 @@ module.exports = {
 	replyLotteryKickPending: `Ваше вигнання вже очікується.`,
 
 	replyLore: `Лор? Ну добре...\n\n{loreSnippet}`,
-	replyLoreTooManyLanguages: `Цей сервер досяг ліміту в 10 мов лору.`,
+	replyLoreTooManyLanguages: `This server has reached the limit of {limit} lore languages.`,
 
 	replyLoreListLanguage: '**Мова: `{lang}`**',
 

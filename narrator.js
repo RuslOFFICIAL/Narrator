@@ -152,7 +152,9 @@ const CONFIG = {
 
 	logMaxFileBytes: parseEnv('LOG_MAX_SIZE_BYTES', 2 ** 25, parseIntRange(1024, 2 ** 30)),
 	logRetentionDays: parseEnv('LOG_RETENTION_DAYS', 30, parseIntRange(1, 3650)),
+
 	loreMaxFileBytes: parseEnv('LORE_MAX_SIZE_BYTES', 2 ** 20, parseIntRange(1024, 2 ** 28)),
+	loreMaxLanguages: parseEnv('LORE_MAX_LANGUAGES', 10, parseIntRange(1, 1000)),
 
 	rolesMaxPerGuild: parseEnv('ROLES_MAX_PER_GUILD', 250, parseIntRange(1, 1000)),
 	rolesMaxFileBytes: parseEnv('ROLES_MAX_FILE_BYTES', 2 ** 20, parseIntRange(1024, 2 ** 28))

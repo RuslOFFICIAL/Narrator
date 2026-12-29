@@ -153,6 +153,7 @@ cp .env.example .env
 | `LOG_MAX_SIZE_BYTES` | Maximum size of log files. |
 | `LOG_RETENTION_DAYS` | How many days logs are kept. |
 | `LORE_MAX_SIZE_BYTES` | Maximum size of a lore file per server and language. |
+| `LORE_MAX_LANGUAGES` | Maximum number of lore languages per server (1 to 1000). Default: 10. |
 | `ROLES_MAX_PER_GUILD` | Maximum number of selected roles per server. |
 | `ROLES_MAX_FILE_BYTES` | Maximum size of the selected-roles file. |
 
