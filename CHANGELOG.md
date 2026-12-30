@@ -8,6 +8,16 @@ Each version's date is the date of its last commit. Version numbers are set only
 
 ## [Unreleased]
 
+## [13.8.0] - 2026-12-30
+
+### Changed
+- `LORE_MAX_LANGUAGES` now applies to all lore commands (`lore`, `lore-list`, `lore-create`, `lore-remove`), in Discord and terminal. Files over the limit (alphabetical order, per server) are ignored.
+- Locale strings now use double quotes instead of template literals, so `${...}` is never evaluated.
+
+### Fixed
+- Ukrainian help text: missing backticks after `/help` and `/info`.
+- Ukrainian translation for the lore language limit message.
+
 ## [13.7.0] - 2026-12-29
 
 ### Security

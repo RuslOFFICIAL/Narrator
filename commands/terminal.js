@@ -797,8 +797,9 @@ async function terminalRoleList(subCmd, args, context) {
 }
 
 async function terminalLore(subCmd, args, context) {
-	const { locales, defaultLang, loadSafeModule, colorize, consoleLog, getTimestamp } = context;
-	const allLoreFiles = getLoreFiles();
+	const { locales, defaultLang, loadSafeModule: load, getAllowedLoreFiles, colorize, consoleLog, getTimestamp } = context;
+	const allLoreFiles = getAllowedLoreFiles();
+	const loadSafeModule = (p, fallback) => allLoreFiles.includes(path.basename(p)) ? load(p, fallback) : fallback;
 
 	if (!fs.existsSync(loresDir)) {
 		consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', `'${loresDir}' directory not found.`)}`);
@@ -940,8 +941,8 @@ async function terminalLore(subCmd, args, context) {
 }
 
 async function terminalLoreList(subCmd, args, context) {
-	const { loadSafeModule, colorize, consoleLog, getTimestamp } = context;
-	const allLoreFiles = getLoreFiles();
+	const { loadSafeModule, getAllowedLoreFiles, colorize, consoleLog, getTimestamp } = context;
+	const allLoreFiles = getAllowedLoreFiles();
 
 	if (!fs.existsSync(loresDir)) {
 		consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', `'${loresDir}' directory not found.`)}`);
@@ -975,7 +976,7 @@ async function terminalLoreList(subCmd, args, context) {
 			selectedFiles = allLoreFiles.filter(f => f.endsWith(`_${targetLang}.js`));
 		} else if (targetLang) {
 			// Specific guild and language: lore-list [GUILD_ID] [LANGUAGE]
-			selectedFiles = [`${targetGuildId}_${targetLang}.js`];
+			selectedFiles = allLoreFiles.filter(f => f === `${targetGuildId}_${targetLang}.js`);
 		} else {
 			// Specific guild: lore-list [GUILD_ID]
 			selectedFiles = allLoreFiles.filter(f => f.startsWith(`${targetGuildId}_`));
@@ -1011,7 +1012,7 @@ async function terminalLoreList(subCmd, args, context) {
 }
 
 async function terminalLoreCreate(subCmd, args, context) {
-	const { removeDuplicateLoreInFiles, readLoreFileStrict, writeLoreFile, exceedsLoreLimit, getLoreFilePath, getLoreMaxBytes, colorize, consoleLog, getTimestamp } = context;
+	const { CONFIG, removeDuplicateLoreInFiles, getAllowedLoreFiles, readLoreFileStrict, writeLoreFile, exceedsLoreLimit, getLoreFilePath, getLoreMaxBytes, colorize, consoleLog, getTimestamp } = context;
 
 	// Usage: lore-create [GUILD_ID] [LANGUAGE] [LORE_SNIPPET]
 	const guildIdArg = args[1];
@@ -1033,6 +1034,12 @@ async function terminalLoreCreate(subCmd, args, context) {
 		return;
 	}
 
+	const guildFiles = getLoreFiles().filter(f => f.startsWith(`${guildIdArg}_`));
+	if (!getAllowedLoreFiles(guildIdArg).includes(path.basename(filePath)) && guildFiles.length >= CONFIG.loreMaxLanguages) {
+		consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', `Limit of ${CONFIG.loreMaxLanguages} lore languages reached.`)}`);
+		return;
+	}
+
 	try {
 		const existingSnippets = readLoreFileStrict(filePath);
 		existingSnippets.push(snippetText);
@@ -1051,7 +1058,7 @@ async function terminalLoreCreate(subCmd, args, context) {
 }
 
 async function terminalLoreRemove(subCmd, args, context) {
-	const { removeDuplicateLoreInFiles, readLoreFileStrict, writeLoreFile, getLoreFilePath, colorize, consoleLog, getTimestamp } = context;
+	const { removeDuplicateLoreInFiles, getAllowedLoreFiles, readLoreFileStrict, writeLoreFile, getLoreFilePath, colorize, consoleLog, getTimestamp } = context;
 	// Usage: lore-remove [GUILD_ID] [LANGUAGE] [SNIPPET_NUMBER]
 	const removeGuildId = args[1];
 	const removeLang = args[2];
@@ -1072,7 +1079,7 @@ async function terminalLoreRemove(subCmd, args, context) {
 		consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', 'Invalid guild ID or language code.')}`);
 		return;
 	}
-	if (!fs.existsSync(filePath)) {
+	if (!getAllowedLoreFiles(removeGuildId).includes(path.basename(filePath))) {
 		consoleLog(`${getTimestamp()} ${colorize('yellow', 'Error')}: ${colorize('yellow', `Lore file for guild ID '${removeGuildId}' and language '${removeLang}' not found.`)}`);
 		return;
 	}

@@ -674,7 +674,7 @@ async function commandLore(interaction, context) {
 }
 
 async function commandLoreList(interaction, context) {
-	const { getLocText, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, loadSafeModule, isGuildNot, isAdminManageServer } = context;
+	const { getLocText, getAllowedLoreFiles, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, loadSafeModule, isGuildNot, isAdminManageServer } = context;
 
 	try {
 		if (await isGuildNot(interaction)) return;
@@ -688,8 +688,7 @@ async function commandLoreList(interaction, context) {
 			return;
 		}
 
-		const files = fs.readdirSync(loresDir).filter(file => file.endsWith('.js'));
-		let matchingFiles = files.filter(file => file.startsWith(`${guildId}_`));
+		let matchingFiles = getAllowedLoreFiles(guildId);
 
 		if (langArg) {
 			matchingFiles = matchingFiles.filter(file => file === `${guildId}_${langArg}.js`);
@@ -739,7 +738,7 @@ async function commandLoreList(interaction, context) {
 }
 
 async function commandLoreCreate(interaction, context) {
-	const { CONFIG, getLocText, removeDuplicateLoreInFiles, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, getLoreFilePath, getLoreMaxBytes, readLoreFileStrict, writeLoreFile, exceedsLoreLimit, isGuildNot, isAdminManageServer } = context;
+	const { CONFIG, getLocText, getAllowedLoreFiles, removeDuplicateLoreInFiles, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, getLoreFilePath, getLoreMaxBytes, readLoreFileStrict, writeLoreFile, exceedsLoreLimit, isGuildNot, isAdminManageServer } = context;
 
 	try {
 		if (await isGuildNot(interaction)) return;
@@ -760,7 +759,7 @@ async function commandLoreCreate(interaction, context) {
 		}
 
 		const guildFiles = fs.readdirSync(loresDir).filter(f => f.startsWith(`${guildIdArg}_`) && f.endsWith(LORE_EXT));
-		if (!fs.existsSync(filePath) && guildFiles.length >= CONFIG.loreMaxLanguages) {
+		if (!getAllowedLoreFiles(guildIdArg).includes(path.basename(filePath)) && guildFiles.length >= CONFIG.loreMaxLanguages) {
 			await safeReply(interaction, { content: getLocText(interaction, 'replyLoreTooManyLanguages', { limit: CONFIG.loreMaxLanguages }), flags: [MessageFlags.Ephemeral] });
 			return;
 		}
@@ -784,7 +783,7 @@ async function commandLoreCreate(interaction, context) {
 }
 
 async function commandLoreRemove(interaction, context) {
-	const { getLocText, removeDuplicateLoreInFiles, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, getLoreFilePath, readLoreFileStrict, writeLoreFile, isGuildNot, isAdminManageServer } = context;
+	const { getLocText, getAllowedLoreFiles, removeDuplicateLoreInFiles, safeReply, handleCommandError, colorize, consoleLog, getTimestamp, getLoreFilePath, readLoreFileStrict, writeLoreFile, isGuildNot, isAdminManageServer } = context;
 
 	try {
 		if (await isGuildNot(interaction)) return;
@@ -799,7 +798,7 @@ async function commandLoreRemove(interaction, context) {
 			await safeReply(interaction, { content: getLocText(interaction, 'replyLoreInvalidLanguage'), flags: [MessageFlags.Ephemeral] });
 			return;
 		}
-		if (!fs.existsSync(filePath)) {
+		if (!getAllowedLoreFiles(guildId).includes(path.basename(filePath))) {
 			await safeReply(interaction, { content: getLocText(interaction, 'replyLoreSnippetsUnavailable'), flags: [MessageFlags.Ephemeral] });
 			return;
 		}

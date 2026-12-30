@@ -2,7 +2,7 @@ process.umask(0o077); // New files are private to the bot's user (Linux/macOS).
 
 // Import functions.
 const {
-	loadSafeModule, getCmdText: _getCmdText, getLocText: _getLocText, getLocalizedLoreSnippets: _getLocalizedLoreSnippets, removeDuplicateLoreInFiles, setupGlobalMessageSanitizer,
+	loadSafeModule, getCmdText: _getCmdText, getLocText: _getLocText, getAllowedLoreFiles, getLocalizedLoreSnippets: _getLocalizedLoreSnippets, removeDuplicateLoreInFiles, setupGlobalMessageSanitizer,
 	consoleLog: _consoleLog, getTimestamp, formatUptime, makeLogMessage: _makeLogMessage, safeReply: _safeReply, writeLogToFile, writeCenteredLog, setLogReadline, setConfig, handleCommandError,
 	isWhitelist: _isWhitelist, isWhitelistNot: _isWhitelistNot, isAuthorizedTesterNot: _isAuthorizedTesterNot, isAdminManageServer: _isAdminManageServer, isRoleManagerNot: _isRoleManagerNot, isSelectedRoleNot: _isSelectedRoleNot, isGuildNot: _isGuildNot, isVoiceNot: _isVoiceNot,
 	saveVoiceState, restoreVoiceState, loadVolumes,
@@ -170,7 +170,7 @@ const executionContext = {
 	voiceConnections, guildVolumes, guildPlayers, botStartTime,
 	get currentVolume() { return currentVolume; }, set currentVolume(v) { currentVolume = v; }, get discordCommandsEnabled() { return discordCommandsEnabled; }, set discordCommandsEnabled(v) { discordCommandsEnabled = v; },
 	getCurrentVolume: () => currentVolume,
-	getCmdText, getLocText, getLocalizedLoreSnippets, removeDuplicateLoreInFiles,
+	getCmdText, getLocText, getAllowedLoreFiles, getLocalizedLoreSnippets, removeDuplicateLoreInFiles,
 	consoleLog, getTimestamp, formatUptime, makeLogMessage, safeReply, handleCommandError,
 	isWhitelist, isWhitelistNot, isAuthorizedTesterNot, isAdminManageServer, isRoleManagerNot, isSelectedRoleNot, isGuildNot, isVoiceNot,
 	saveVoiceState, restoreVoiceState,
