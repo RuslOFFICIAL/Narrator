@@ -8,6 +8,9 @@ Each version's date is the date of its last commit. Version numbers are set only
 
 ## [Unreleased]
 
+### Changed
+- Update `README.md`.
+
 ### Removed
 - `lores/README.md` due to it's useless.
 

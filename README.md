@@ -185,7 +185,7 @@ Put `.mp3` files in the [sounds/](sounds/) folder. They then show up as choices 
 
 ## Lore
 
-Lore snippets are stored per server and per language in the [lores/](lores/) folder. They are written by server admins using `/lore-create`, not by the bot's author.
+Lore snippets are stored per server and per language in the `lores/` folder. They are written by server admins using `/lore-create`, not by the bot's author.
 
 ## Troubleshooting
 
