@@ -8,6 +8,12 @@ Each version's date is the date of its last commit. Version numbers are set only
 
 ## [Unreleased]
 
+### Removed
+- `lores/README.md` due to it's useless.
+
+### Security
+- Bump `ws` from 8.23.2 to 8.23.4 (fixes remote DoS vulnerabilities).
+
 ## [13.8.0] - 2026-12-30
 
 ### Changed
