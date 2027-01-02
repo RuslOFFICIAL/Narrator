@@ -12,7 +12,7 @@ Each version's date is the date of its last commit. Version numbers are set only
 - More ignorance to files and directories in `.gitignore`.
 
 ### Changed
-- Update `README.md`.
+- Update `README.md` and `sounds/README.md`.
 
 ### Removed
 - `lores/README.md` due to it's useless.

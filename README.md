@@ -63,7 +63,7 @@ You need one of the server's selected roles to use these.
 | --- | --- |
 | `/lottery-kick` | Gives you a chance of being kicked from the server (default 10%). |
 
-Full command formats, including the terminal console commands, are in [docs/formats.md](docs/formats.md).
+Full command formats, including the terminal console commands, are in [`docs/formats.md`](docs/formats.md).
 
 ## Requirements
 
@@ -181,7 +181,7 @@ The compose file mounts `data/`, `logs/`, `lores/`, and `sounds/`, so your data 
 
 ## Adding sounds
 
-Put `.mp3` files in the [sounds/](sounds/) folder. They then show up as choices for `/soundboard-play`.
+Put `.mp3` files in the [`sounds/`](sounds/) folder. They then show up as choices for `/soundboard-play`.
 
 ## Lore
 
