@@ -8,6 +8,9 @@ Each version's date is the date of its last commit. Version numbers are set only
 
 ## [Unreleased]
 
+### Added
+- More ignorance to files and directories in `.gitignore`.
+
 ### Changed
 - Update `README.md`.
 

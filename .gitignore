@@ -1,4 +1,4 @@
-# Directories.
+# Bot directories.
 data/
 logs/
 lores/*
@@ -13,13 +13,17 @@ sounds/*
 *.lnk
 tempCodeRunnerFile.*
 
+docker-compose.override.yml
+
 !*.example
 !lores/README.md
 !sounds/README.md
 
 # Dependencies.
 node_modules/
+.bothosting/
 
 # Operating system specific files.
 .DS_Store
 Thumbs.db
+desktop.ini
